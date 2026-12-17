@@ -404,33 +404,38 @@
          CHAPTER II. SELECTION: ONE PEARL, MANY PATHS
          ==================================================================== -->
     <div id="chapter-2">
-      <!-- Half-Screen (60dvh) Lab Documentary Backdrop -->
-      <header class="fp-doc-hero fp-doc-half">
-        <img src="../assets/images/finalproject/lab_background.jpg" alt="Sorting and grading pearls in the lab" class="fp-doc-media" onerror="handleImageError(this)">
-        <div class="fp-doc-scrim"></div>
-        <div class="fp-doc-inner">
-          <span class="fp-chapter-eyebrow fp-reveal fp-anim-fade">Chapter II &bull; Selection</span>
-          <h2 class="fp-doc-title fp-reveal fp-anim-wipe">One Pearl, <em>Many Paths</em></h2>
+      <!-- Asymmetric 2-Column Lab Spread (Breaks dark-overlay chapter banner repeat) -->
+      <header class="fp-chap2-split">
+        <div class="fp-chap2-left">
+          <span class="fp-chap2-watermark" aria-hidden="true">II</span>
+          <span class="fp-chapter-eyebrow fp-reveal fp-anim-fade" style="color:#9ED6E8;">Chapter II &bull; Selection</span>
+          <h2 class="fp-doc-title fp-reveal fp-anim-wipe" style="text-align:left;">One Pearl,<br><em>Many Paths</em></h2>
+          <p class="fp-reveal fp-anim-fade" style="color:#C8DCE5; font-size:0.98rem; line-height:1.7; max-width:380px; margin:1.25rem 0 0 0;">
+            Beyond roundness alone, artisans sort every harvest by silhouette, luster, nacre coating, and structural integrity.
+          </p>
+        </div>
+        <div class="fp-chap2-right fp-reveal fp-anim-photo-settle">
+          <img src="../assets/images/finalproject/lab_background.jpg" alt="Sorting and grading pearls in the lab" class="fp-chap2-photo" onerror="handleImageError(this)">
         </div>
       </header>
 
-      <!-- Are Irregular Pearls Necessarily Flawed? -->
+      <!-- Are Irregular Pearls Necessarily Flawed? (Light Coastal Reversed Pull-Quote) -->
       <section class="fp-section fp-section-porcelain">
         <div class="fp-container">
-          <h3 class="fp-display-lg fp-reveal fp-anim-wipe" style="text-align:center; margin-bottom:2.25rem;">
+          <h3 class="fp-display-lg fp-reveal fp-anim-wipe" style="margin-bottom:2.25rem;">
             Are Irregular Pearls Necessarily Flawed?
           </h3>
 
-          <div class="fp-quote-overlap-card fp-reveal fp-anim-expand">
-            <div class="fp-quote-mark-pill">“</div>
-            <div class="fp-quote-portrait-wrap">
-              <img src="../assets/images/finalproject/mr_tuan_cutout.png" alt="Mr. Tuan, Assistant at Ha Long Pearl Joint Stock Company" onerror="handleImageError(this)">
-            </div>
-            <div>
-              <blockquote class="fp-quote-text">
+          <div class="fp-quote-reversed-editorial fp-reveal fp-anim-expand">
+            <div class="fp-quote-reversed-copy">
+              <div class="fp-quote-inline-glyph">“</div>
+              <blockquote class="fp-quote-text" style="color:var(--fp-marine-950);">
                 “Raw pearls are divided into two categories: standard-compliant and non-compliant. Non-compliant pearls [...] mean they aren't successful. And the successful ones are split into two types: round and irregular.”
               </blockquote>
-              <div class="fp-quote-attribution">— Mr. Tuan, Assistant at Ha Long Pearl Joint Stock Company</div>
+              <div class="fp-quote-attribution" style="color:#486371;">— Mr. Tuan, Assistant at Ha Long Pearl Joint Stock Company</div>
+            </div>
+            <div class="fp-quote-portrait-wrap fp-portrait-ice-backdrop">
+              <img src="../assets/images/finalproject/mr_tuan_cutout.png" alt="Mr. Tuan, Assistant at Ha Long Pearl Joint Stock Company" onerror="handleImageError(this)">
             </div>
           </div>
         </div>
@@ -837,12 +842,17 @@
             </div>
           </div>
 
-          <!-- From Criteria to Quality Grading (A / AA / AAA / AAAA) -->
-          <div class="fp-grading-box fp-reveal fp-anim-expand">
-            <h3 class="fp-display-lg" style="color:#FFFFFF; margin-bottom:0.5rem;">From Criteria to Quality Grading</h3>
-            <p style="font-size:0.98rem; line-height:1.7; color:#D5E3EA; max-width:780px; margin:0;">
-              After evaluating each individual criterion, artisans synthesize the results to classify the pearl’s overall grade according to the established system.
-            </p>
+          <!-- From Criteria to Quality Grading (Bright Architectural Contrast Showcase) -->
+          <div class="fp-grading-box fp-grading-architectural fp-reveal fp-anim-expand">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
+              <div>
+                <span class="fp-chapter-eyebrow" style="color:#4C6B79; margin-bottom:0.4rem;">Grading System</span>
+                <h3 class="fp-display-lg" style="color:var(--fp-marine-950); margin-bottom:0.5rem;">From Criteria to Quality Grading</h3>
+              </div>
+              <p style="font-size:0.96rem; line-height:1.7; color:#384C56; max-width:520px; margin:0;">
+                After evaluating each individual criterion, artisans synthesize the results to classify the pearl’s overall grade according to the established system.
+              </p>
+            </div>
 
             <div class="fp-grades-row">
               <div class="fp-grade-col" data-grade="A" onclick="selectPearlGrade('A')">
@@ -873,9 +883,9 @@
               <button type="button" class="fp-pill-btn fp-grade-pill" data-grade="AAAA" onclick="selectPearlGrade('AAAA')">AAAA</button>
             </div>
 
-            <div style="border-top:1px solid rgba(255,255,255,0.14); padding-top:1rem; margin-top:0.5rem;">
-              <h4 id="fpGradeTitle" style="font-family:var(--font-display); font-size:1.2rem; font-weight:700; color:#FFFFFF; margin:0 0 0.35rem 0;">AA — Intermediate Quality Grade</h4>
-              <p id="fpGradeDesc" style="margin:0; font-size:0.95rem; color:#D5E3EA;">May show some surface blemishes, with luster and overall quality varying by grading standards.</p>
+            <div style="border-top:1px solid #C8D6DE; padding-top:1rem; margin-top:0.5rem;">
+              <h4 id="fpGradeTitle" style="font-family:var(--font-display); font-size:1.25rem; font-weight:700; color:var(--fp-marine-950); margin:0 0 0.35rem 0;">AA — Intermediate Quality Grade</h4>
+              <p id="fpGradeDesc" style="margin:0; font-size:0.96rem; color:#3D515B;">May show some surface blemishes, with luster and overall quality varying by grading standards.</p>
             </div>
           </div>
         </div>
@@ -886,35 +896,41 @@
          CHAPTER III. TRANSFORMATION: WRITING THE NEXT CHAPTER OF A PEARL'S LIFE
          ==================================================================== -->
     <div id="chapter-3">
-      <!-- Half-Screen (60dvh) Documentary Backdrop -->
-      <header class="fp-doc-hero fp-doc-half">
+      <!-- Bottom-Left Asymmetric Atelier Opener -->
+      <header class="fp-doc-hero fp-doc-half fp-chap3-editorial">
         <img src="../assets/images/finalproject/factor_nucleation.jpg" alt="Pearl crafting workshop" class="fp-doc-media" onerror="handleImageError(this)">
-        <div class="fp-doc-scrim"></div>
-        <div class="fp-doc-inner">
-          <span class="fp-chapter-eyebrow fp-reveal fp-anim-fade">Chapter III &bull; Transformation</span>
+        <div class="fp-chap3-scrim"></div>
+        <div class="fp-doc-inner fp-chap3-inner">
+          <span class="fp-chapter-eyebrow fp-reveal fp-anim-fade" style="color:#E7D6B6;">Chapter III &bull; Transformation</span>
           <h2 class="fp-doc-title fp-reveal fp-anim-wipe">Writing the Next Chapter<br><em>of a Pearl’s Life</em></h2>
         </div>
       </header>
 
       <section class="fp-section fp-section-porcelain">
         <div class="fp-container">
-          <div style="max-width:780px; margin:0 auto 2.5rem auto; text-align:center;">
-            <h3 class="fp-display-lg fp-reveal fp-anim-wipe">The art of concealing imperfections</h3>
-            <p class="fp-prose fp-reveal fp-anim-fade" style="margin-bottom:0;">
-              A single surface dent can diminish a pearl's initial value. Yet inside the crafting workshop, by closely inspecting the surface, pinpointing blemishes, and choosing the exact drilling point, artisans can minimize visible flaws in the finished piece.
-            </p>
-          </div>
+          <!-- Asymmetric Split Drilling Studio (No boxed card wrapper) -->
+          <div class="fp-drilling-split fp-reveal fp-anim-expand">
+            <div class="fp-drilling-copy-col">
+              <span class="fp-lab-eyebrow" style="display:block; margin-bottom:0.5rem;">Workshop Precision &middot; Two Drilling Techniques</span>
+              <h3 class="fp-display-lg" style="margin-bottom:1rem;">The art of concealing imperfections</h3>
+              <p class="fp-prose" style="text-align:left;">
+                A single surface dent can diminish a pearl's initial value. Yet inside the crafting workshop, by closely inspecting the surface, pinpointing blemishes, and choosing the exact drilling point, artisans can minimize visible flaws in the finished piece.
+              </p>
 
-          <div class="fp-drilling-card fp-reveal fp-anim-expand">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
-              <strong style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.12em; color:#5F5647;">Two Drilling Techniques</strong>
-              <div style="display:flex; gap:0.5rem;">
+              <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin:1.25rem 0;">
                 <button type="button" class="fp-pill-btn fp-drill-btn active" data-drill="half" onclick="selectDrillingMode('half')">Half-Drilling</button>
                 <button type="button" class="fp-pill-btn fp-drill-btn" data-drill="full" onclick="selectDrillingMode('full')">Full-Drilling (Through-Drilling)</button>
               </div>
+
+              <div style="border-top:1px solid #C8D4DA; padding-top:1rem;">
+                <h4 id="fpDrillTitle" style="font-family:var(--font-display); font-size:1.3rem; font-weight:700; margin:0 0 0.35rem 0;">Half-Drilling</h4>
+                <p id="fpDrillDesc" style="margin:0; font-size:0.96rem; color:#424B50; line-height:1.65;">
+                  A drilling technique that creates a single shallow hole into the pearl without piercing all the way through.
+                </p>
+              </div>
             </div>
 
-            <div style="max-width:440px; margin:0 auto 1rem auto;">
+            <div class="fp-drilling-blueprint">
               <svg viewBox="0 0 430 295" width="100%" role="img" aria-label="Pearl drilling technique diagram">
                 <defs>
                   <radialGradient id="fpDrillPearlGrad" cx="35%" cy="30%" r="70%">
@@ -930,36 +946,31 @@
                 <text id="fpDrillCalloutText" x="212" y="122" font-size="13.5" font-weight="700" fill="#544B3D">Partial drill pocket</text>
               </svg>
             </div>
-
-            <div style="border-top:1px solid #DAD3C5; padding-top:1rem;">
-              <h4 id="fpDrillTitle" style="font-family:var(--font-display); font-size:1.25rem; font-weight:700; margin:0 0 0.35rem 0;">Half-Drilling</h4>
-              <p id="fpDrillDesc" style="margin:0; font-size:0.96rem; color:#4A453B;">
-                A drilling technique that creates a single shallow hole into the pearl without piercing all the way through.
-              </p>
-            </div>
           </div>
 
-          <!-- Workshop Interview with Mr. Tuan -->
-          <div class="fp-quote-overlap-card fp-reveal fp-anim-expand" style="margin-top:4rem;">
-            <div class="fp-quote-mark-pill">“</div>
+          <!-- Workshop Interview with Mr. Tuan (Warm Sandstone Atelier Quote) -->
+          <div class="fp-quote-overlap-card fp-quote-sandstone fp-reveal fp-anim-expand" style="margin-top:4.5rem;">
+            <div class="fp-quote-mark-pill" style="background:#10232C; color:#E7D6B6;">“</div>
             <div class="fp-quote-portrait-wrap">
               <img src="../assets/images/finalproject/mr_tuan_cutout.png" alt="Mr. Tuan interviewed at the crafting workshop" onerror="handleImageError(this)">
             </div>
             <div>
-              <blockquote class="fp-quote-text">
+              <blockquote class="fp-quote-text" style="color:#18272E;">
                 “Half-drilling is used for rings or earrings, while full-drilling is meant for pendants and strands. This step might sound simple, yet it demands patience, precision, and an aesthetic eye from the artisans so the pearl’s value remains intact when it reaches the wearer.”
               </blockquote>
-              <div class="fp-quote-attribution">— Mr. Tuan, interviewed at the crafting workshop</div>
+              <div class="fp-quote-attribution" style="color:#6A5940;">— Mr. Tuan, interviewed at the crafting workshop</div>
             </div>
           </div>
 
-          <!-- Embracing the difference + Interactive Baroque Falling Pearls -->
-          <div style="margin-top:4rem;">
-            <div style="text-align:center; max-width:740px; margin:0 auto 1.25rem auto;">
-              <h3 class="fp-display-lg fp-reveal fp-anim-wipe">Embracing the difference</h3>
-              <p class="fp-prose fp-reveal fp-anim-fade" style="margin-bottom:0.85rem;">
-                Yet not every imperfection needs to be hidden. With Baroque pearls, those very irregular curves can become the starting point for a bespoke design.
-              </p>
+          <!-- Embracing the difference + Full-Width Seamless Baroque Horizon -->
+          <div style="margin-top:4.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.35rem;">
+              <div style="max-width:660px;">
+                <h3 class="fp-display-lg fp-reveal fp-anim-wipe">Embracing the difference</h3>
+                <p class="fp-prose fp-reveal fp-anim-fade" style="margin-bottom:0; text-align:left;">
+                  Yet not every imperfection needs to be hidden. With Baroque pearls, those very irregular curves can become the starting point for a bespoke design.
+                </p>
+              </div>
               <div class="fp-baroque-hint fp-reveal fp-anim-fade">Move cursor or click to scatter baroque forms</div>
             </div>
 
@@ -975,22 +986,25 @@
          CHAPTER IV. VALUATION: BEAUTY BEYOND THE ROUND MOLD
          ==================================================================== -->
     <div id="chapter-4">
-      <!-- Half-Screen (60dvh) Showroom Documentary Backdrop -->
-      <header class="fp-doc-hero fp-doc-half">
-        <img src="../assets/images/finalproject/showroom_bg.jpg" alt="Ha Long Pearl Showroom Display" class="fp-doc-media" onerror="handleImageError(this)">
-        <div class="fp-doc-scrim"></div>
-        <div class="fp-doc-inner">
-          <span class="fp-chapter-eyebrow fp-reveal fp-anim-fade">Chapter IV &bull; Valuation</span>
-          <h2 class="fp-doc-title fp-reveal fp-anim-wipe">Beauty Beyond<br><em>the Round Mold</em></h2>
+      <!-- Bright Porcelain Gallery Opener + Full-Bleed Showroom Strip -->
+      <header class="fp-chap4-gallery">
+        <div class="fp-chap4-top-band">
+          <span class="fp-chapter-eyebrow fp-reveal fp-anim-fade" style="color:#4C6B79;">Chapter IV &bull; Valuation</span>
+          <h2 class="fp-display-lg fp-reveal fp-anim-wipe" style="font-size:clamp(2.4rem, 5vw, 4.3rem); margin-bottom:0;">
+            Beauty Beyond <em>the Round Mold</em>
+          </h2>
+        </div>
+        <div class="fp-chap4-wide-frame fp-reveal fp-anim-photo-settle">
+          <img src="../assets/images/finalproject/showroom_bg.jpg" alt="Ha Long Pearl Showroom Display" onerror="handleImageError(this)">
         </div>
       </header>
 
       <!-- When Pearls do not need to be round -->
       <section class="fp-section fp-section-porcelain">
         <div class="fp-container">
-          <div style="max-width:780px; margin:0 auto 3rem auto; text-align:center;">
+          <div style="max-width:680px; margin:0 0 2.75rem 0; text-align:left;">
             <h3 class="fp-display-lg fp-reveal fp-anim-wipe">When Pearls do not need to be round</h3>
-            <p class="fp-prose fp-reveal fp-anim-fade" style="margin-bottom:0;">
+            <p class="fp-prose fp-reveal fp-anim-fade" style="margin-bottom:0; text-align:left;">
               Alongside familiar strands of uniformly round pearls, irregularly shaped designs are also showcased and offered for sale. For a segment of customers, one-of-a-kind character and an accessible price point are the primary draws.
             </p>
           </div>

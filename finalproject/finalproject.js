@@ -6,121 +6,115 @@
   'use strict';
 
   /* ------------------------------------------------------------------------
-     1. WEB AUDIO OCEAN WAVES SYNTHESIZER + ZERO-OVERLAP DUCKING
+     1. BAY VIDEO SOUNDTRACK (<audio id="fpMainSoundtrack">) + SMART DUCKING
      ------------------------------------------------------------------------ */
-  let audioCtx = null;
-  let waveMasterGain = null;
-  let isWavesPlaying = false;
-  let isWavesDucked = false;
+  let isSoundPlaying = false;
+  let isSoundDucked = false;
   let userGestureUnlocked = false;
-  let userMutedWaves = false;
+  let userMutedSoundtrack = false;
+  let soundtrackFadeRaf = null;
 
-  function initOceanAudio() {
-    if (audioCtx) return;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    audioCtx = new Ctx();
+  function getSoundtrackEl() {
+    return document.getElementById('fpMainSoundtrack');
+  }
 
-    // Create 4 seconds of soft pink/brown noise for realistic surf wash
-    const bufferSize = audioCtx.sampleRate * 4;
-    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const output = noiseBuffer.getChannelData(0);
-    let lastOut = 0.0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      output[i] = (lastOut + 0.02 * white) / 1.02;
-      lastOut = output[i];
-      output[i] *= 2.8;
+  function fadeSoundtrackVolume(targetVol) {
+    const audioEl = getSoundtrackEl();
+    if (!audioEl) return;
+    if (soundtrackFadeRaf) {
+      cancelAnimationFrame(soundtrackFadeRaf);
+      soundtrackFadeRaf = null;
     }
-
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = noiseBuffer;
-    noise.loop = true;
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 420;
-
-    // Slow LFO modulating both filter cutoff and gain like gentle bay waves
-    const waveLfo = audioCtx.createOscillator();
-    waveLfo.type = 'sine';
-    waveLfo.frequency.value = 0.14; // ~7 second wave cycle
-
-    const lfoFilterGain = audioCtx.createGain();
-    lfoFilterGain.gain.value = 260;
-    waveLfo.connect(lfoFilterGain);
-    lfoFilterGain.connect(filter.frequency);
-
-    const swellGain = audioCtx.createGain();
-    swellGain.gain.value = 0.35;
-    const lfoAmpGain = audioCtx.createGain();
-    lfoAmpGain.gain.value = 0.22;
-    waveLfo.connect(lfoAmpGain);
-    lfoAmpGain.connect(swellGain.gain);
-
-    waveMasterGain = audioCtx.createGain();
-    waveMasterGain.gain.value = 0.0;
-
-    noise.connect(filter);
-    filter.connect(swellGain);
-    swellGain.connect(waveMasterGain);
-    waveMasterGain.connect(audioCtx.destination);
-
-    noise.start();
-    waveLfo.start();
+    const startVol = typeof audioEl.volume === 'number' ? audioEl.volume : targetVol;
+    if (Math.abs(startVol - targetVol) < 0.01) {
+      audioEl.volume = targetVol;
+      return;
+    }
+    const startTime = performance.now();
+    const duration = 380;
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 2);
+      audioEl.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * eased));
+      if (t < 1) {
+        soundtrackFadeRaf = requestAnimationFrame(step);
+      } else {
+        audioEl.volume = targetVol;
+        soundtrackFadeRaf = null;
+      }
+    }
+    soundtrackFadeRaf = requestAnimationFrame(step);
   }
 
   function updateAudioButtons() {
-    document.querySelectorAll('[data-fp-audio-toggle]').forEach(btn => {
-      btn.classList.toggle('is-playing', isWavesPlaying);
-      if (!isWavesPlaying) {
-        btn.innerHTML = '<i class="fas fa-volume-mute"></i> <span>Ocean Audio: Off</span>';
-      } else if (isWavesDucked) {
-        btn.innerHTML = '<i class="fas fa-volume-down"></i> <span>Ocean Audio: Ducked</span>';
+    const btns = new Set([
+      ...document.querySelectorAll('#fpSoundToggleBtn'),
+      ...document.querySelectorAll('[data-fp-audio-toggle]')
+    ]);
+    btns.forEach(btn => {
+      btn.classList.toggle('is-playing', isSoundPlaying);
+      btn.setAttribute('aria-pressed', isSoundPlaying ? 'true' : 'false');
+      if (!isSoundPlaying) {
+        btn.innerHTML = '<i class="fas fa-volume-mute"></i> <span>Sound: Off</span>';
+      } else if (isSoundDucked) {
+        btn.innerHTML = '<i class="fas fa-volume-down"></i> <span>Sound: Ducked</span>';
       } else {
-        btn.innerHTML = '<i class="fas fa-volume-up"></i> <span>Ocean Audio: On</span>';
+        btn.innerHTML = '<i class="fas fa-volume-up"></i> <span>Sound: On</span>';
       }
     });
   }
 
-  function syncWaveGain() {
-    if (!waveMasterGain || !audioCtx) return;
-    const target = !isWavesPlaying ? 0.0 : (isWavesDucked ? 0.04 : 0.45);
-    waveMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-    waveMasterGain.gain.linearRampToValueAtTime(target, audioCtx.currentTime + 0.45);
+  function syncSoundtrackGain() {
+    const audioEl = getSoundtrackEl();
+    if (!audioEl) return;
+    const target = !isSoundPlaying ? 0.0 : (isSoundDucked ? 0.14 : 0.78);
+    fadeSoundtrackVolume(target);
   }
 
-  function duckOceanAudio(duck) {
-    if (isWavesDucked === duck) return;
-    isWavesDucked = duck;
-    syncWaveGain();
+  function duckMainSoundtrack(duck) {
+    if (isSoundDucked === duck) return;
+    isSoundDucked = duck;
+    syncSoundtrackGain();
     updateAudioButtons();
   }
 
-  function setWavesAudio(play) {
+  function setMainSoundtrack(play) {
+    const audioEl = getSoundtrackEl();
+    if (!audioEl) {
+      isSoundPlaying = false;
+      updateAudioButtons();
+      return;
+    }
     try {
       if (play) {
         userGestureUnlocked = true;
-        initOceanAudio();
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
+        audioEl.loop = true;
+        audioEl.muted = false;
+        isSoundPlaying = true;
+        syncSoundtrackGain();
+        const p = audioEl.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            isSoundPlaying = false;
+            updateAudioButtons();
+          });
         }
-        isWavesPlaying = true;
-        syncWaveGain();
       } else {
-        isWavesPlaying = false;
-        syncWaveGain();
+        isSoundPlaying = false;
+        syncSoundtrackGain();
+        audioEl.pause();
       }
     } catch (e) {
-      isWavesPlaying = false;
+      isSoundPlaying = false;
     }
     updateAudioButtons();
   }
 
-  window.toggleOceanAudio = function () {
-    userMutedWaves = isWavesPlaying;
-    setWavesAudio(!isWavesPlaying);
+  window.toggleMainSoundtrack = function () {
+    userMutedSoundtrack = isSoundPlaying;
+    setMainSoundtrack(!isSoundPlaying);
   };
+  window.toggleOceanAudio = window.toggleMainSoundtrack;
 
   /* ------------------------------------------------------------------------
      2. HERO NACRE INTERACTION & AUTO-ENTER STORY
@@ -148,8 +142,8 @@
       }
       if (withUserGesture) {
         userGestureUnlocked = true;
-        if (!userMutedWaves && !isWavesPlaying) {
-          setWavesAudio(true);
+        if (!userMutedSoundtrack && !isSoundPlaying) {
+          setMainSoundtrack(true);
         }
       }
       scheduleStageUpdate();
@@ -174,16 +168,16 @@
       }
     }, { passive: true, once: true });
 
-    // Unlock audio cleanly on first user interaction
+    // Unlock bay soundtrack cleanly on first user gesture
     const unlockOnce = (e) => {
       userGestureUnlocked = true;
-      const clickedAudioToggle = e && e.target && e.target.closest && e.target.closest('[data-fp-audio-toggle]');
-      if (!clickedAudioToggle && !userMutedWaves && !isWavesPlaying) {
-        setWavesAudio(true);
+      const clickedToggle = e && e.target && e.target.closest && e.target.closest('#fpSoundToggleBtn, [data-fp-audio-toggle]');
+      if (!clickedToggle && !userMutedSoundtrack && !isSoundPlaying) {
+        setMainSoundtrack(true);
       }
       if (activeStageVideo && activeStageVideo.dataset.fpHasAudio === 'true' && !activeStageVideo.dataset.userMuted) {
         activeStageVideo.muted = false;
-        duckOceanAudio(true);
+        duckMainSoundtrack(true);
       }
     };
     window.addEventListener('pointerdown', unlockOnce, { passive: true });
@@ -211,7 +205,7 @@
   let baroqueInView = false;
 
   function getVideoStageCard(video) {
-    return video.closest('.fp-step-media, .fp-perspective-center-video, .fp-chapter-banner, .fp-hero-stage');
+    return video.closest('.fp-step-media, .fp-perspective-center-video, .fp-chapter-banner, .fp-hero-stage, .fp-doc-banner, .fp-doc-media-stage, .fp-fullscreen-stage');
   }
 
   function safePlayVideo(video) {
@@ -224,15 +218,15 @@
       p.catch(() => {
         // Fallback to muted autoplay if browser blocks unmuted playback prior to gesture
         video.muted = true;
-        duckOceanAudio(false);
+        duckMainSoundtrack(false);
         video.play().catch(() => {});
       });
     }
 
     if (!video.muted && wantsAudio) {
-      duckOceanAudio(true);
+      duckMainSoundtrack(true);
     } else {
-      duckOceanAudio(false);
+      duckMainSoundtrack(false);
     }
   }
 
@@ -278,7 +272,7 @@
         safePlayVideo(activeStageVideo);
       }
     } else {
-      duckOceanAudio(false);
+      duckMainSoundtrack(false);
     }
   }
 
@@ -377,7 +371,16 @@
 
     setStageActiveVideo(bestVideo);
 
-    // 2. Non-video animated elements: auto-play in center, pause when scrolled away
+    // 2. Scroll-triggered reveals: keep below-fold blocks hidden until scrolled into view,
+    // and ensure fast scrollbar drags never skip elements cleanly above the viewport.
+    document.querySelectorAll('.fp-reveal:not(.is-inview)').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < vh * 0.90) {
+        el.classList.add('is-inview');
+      }
+    });
+
+    // 3. Non-video animated elements: auto-play in center, pause when scrolled away
     const larvaHeader = document.getElementById('fpLarvaHeader');
     if (larvaHeader) {
       const r = larvaHeader.getBoundingClientRect();
@@ -385,37 +388,12 @@
       larvaHeader.classList.toggle('bubbles-active', active);
     }
 
-    document.querySelectorAll('.fp-oyster-stat-card').forEach((card, idx) => {
-      const r = card.getBoundingClientRect();
-      const inCenter = r.bottom > vh * 0.12 && r.top < vh * 0.88;
-      const numEl = card.querySelector('.fp-stat-big-num');
-      const target = idx === 0 ? 30 : 3;
-      if (inCenter) {
-        card.classList.add('is-open');
-        animateStatNumber(numEl, target);
-      } else if (r.bottom < 0 || r.top > vh) {
-        card.classList.remove('is-open');
-        if (numEl) delete numEl.dataset.animDone;
-      }
-    });
-
     const carouselStage = document.querySelector('.fp-carousel-stage');
     if (carouselStage) {
       const r = carouselStage.getBoundingClientRect();
       const inCenter = r.bottom > vh * 0.18 && r.top < vh * 0.82;
       if (inCenter) startCarouselAutoPlay();
       else stopCarouselAutoPlay();
-    }
-
-    const classBox = document.getElementById('fpClassificationBox');
-    if (classBox && !classificationUserLocked) {
-      const r = classBox.getBoundingClientRect();
-      const inCenter = r.top < vh * 0.68 && r.bottom > vh * 0.25;
-      if (inCenter && !classBox.classList.contains('is-open')) {
-        classBox.classList.add('is-open');
-        const btn = document.getElementById('fpClassificationToggleBtn');
-        if (btn) btn.textContent = 'Close Oyster Shell';
-      }
     }
 
     const playground = document.getElementById('fpBaroquePlayground');
@@ -448,14 +426,11 @@
   }
 
   function setupScrollObservers() {
-    const chapterLinks = document.querySelectorAll('.fp-chap-link');
-    const sections = ['intro', 'chapter-1', 'chapter-2', 'chapter-3', 'chapter-4', 'conclusion']
-      .map(id => document.getElementById(id))
-      .filter(Boolean);
-
-    // Tag all major editorial blocks with luxury scroll-reveal
-    document.querySelectorAll('.fp-split-block, .fp-quote-overlap-card, .fp-oyster-stat-card, .fp-carousel-stage, .fp-oyster-reveal-box, .fp-sorting-game, .fp-pearl-lab-shell, .fp-grading-box, .fp-drilling-card, .fp-baroque-playground, .fp-3col-perspectives, .fp-mindset-shift-card, .fp-dyk-circles-grid').forEach(el => {
-      el.classList.add('fp-reveal');
+    // Tag editorial blocks that do not already declare .fp-reveal
+    document.querySelectorAll('.fp-split-block, .fp-quote-overlap-card, .fp-carousel-stage, .fp-sorting-game, .fp-pearl-lab-shell, .fp-grading-box, .fp-drilling-card, .fp-baroque-playground, .fp-3col-perspectives, .fp-mindset-shift-card, .fp-dyk-circles-grid').forEach(el => {
+      if (!el.closest('#fpHeroStage')) {
+        el.classList.add('fp-reveal');
+      }
     });
 
     if ('IntersectionObserver' in window) {
@@ -463,21 +438,11 @@
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-inview');
+            revealObs.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.12 });
+      }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
       document.querySelectorAll('.fp-reveal').forEach(el => revealObs.observe(el));
-
-      const navObs = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            chapterLinks.forEach(a => {
-              a.classList.toggle('active', a.getAttribute('href') === `#${entry.target.id}`);
-            });
-          }
-        });
-      }, { rootMargin: '-30% 0px -55% 0px' });
-      sections.forEach(s => navObs.observe(s));
     } else {
       document.querySelectorAll('.fp-reveal').forEach(el => el.classList.add('is-inview'));
     }
@@ -497,21 +462,31 @@
         }
         v.dataset.userPaused = 'true';
         if (activeStageVideo === v) {
-          duckOceanAudio(false);
+          duckMainSoundtrack(false);
         }
       });
       v.addEventListener('volumechange', () => {
         if (v === activeStageVideo && v.dataset.fpHasAudio === 'true') {
           if (v.muted) {
             v.dataset.userMuted = 'true';
-            duckOceanAudio(false);
+            duckMainSoundtrack(false);
           } else {
             delete v.dataset.userMuted;
-            duckOceanAudio(true);
+            duckMainSoundtrack(true);
           }
         }
       });
     });
+
+    // Allow clicking directly on the giant classification oyster shell visual (not just the button)
+    const classBox = document.getElementById('fpClassificationBox');
+    if (classBox) {
+      classBox.addEventListener('click', (e) => {
+        if (e.target.closest('#fpClassificationToggleBtn')) return;
+        if (e.target.closest('.fp-oyster-pearl-spot, .fp-oyster-callout, a, button')) return;
+        window.toggleClassificationOyster();
+      });
+    }
 
     // Pause carousel auto-advance when user interacts with it
     const carouselStage = document.querySelector('.fp-carousel-stage');
@@ -599,15 +574,35 @@
   };
 
   /* ------------------------------------------------------------------------
-     5. CHAPTER II: OYSTER SHELL REVEAL + SORTING GAME
+     5. CHAPTER II: FULL-SCREEN INTERACTIVE OYSTERS + SORTING GAME
      ------------------------------------------------------------------------ */
+  window.toggleYieldOyster = function (stageEl) {
+    const stage = stageEl || document.getElementById('fpYieldOysterStage');
+    if (!stage) return;
+    const isOpen = stage.classList.toggle('is-open');
+    stage.querySelectorAll('.fp-stat-big-num[data-target]').forEach(numEl => {
+      const target = parseInt(numEl.dataset.target, 10);
+      if (Number.isNaN(target)) return;
+      if (isOpen) {
+        delete numEl.dataset.animDone;
+        numEl.textContent = '0%';
+        animateStatNumber(numEl, target);
+      } else {
+        delete numEl.dataset.animDone;
+        numEl.textContent = '0%';
+      }
+    });
+  };
+
   window.toggleClassificationOyster = function () {
     classificationUserLocked = true;
     const box = document.getElementById('fpClassificationBox');
     const btn = document.getElementById('fpClassificationToggleBtn');
-    if (!box || !btn) return;
+    if (!box) return;
     const isOpen = box.classList.toggle('is-open');
-    btn.textContent = isOpen ? 'Close Oyster Shell' : 'Open Oyster Shell';
+    if (btn) {
+      btn.textContent = isOpen ? 'Close Oyster Shell' : 'Click to Open the Oyster Shell';
+    }
   };
 
   const GAME_PEARLS = {
@@ -1117,7 +1112,7 @@
       const s = shapes[i % shapes.length];
       return {
         x: 60 + ((w - 120) / 13) * i + (Math.random() - 0.5) * 28,
-        y: -40 - Math.random() * 240,
+        y: 42 + Math.random() * 75,
         vx: (Math.random() - 0.5) * 1.6,
         vy: Math.random() * 1.5,
         rot: Math.random() * Math.PI * 2,
@@ -1325,45 +1320,10 @@
   };
 
   /* ------------------------------------------------------------------------
-     10. COMMENTS & LIKE SYNC FOR FINALPROJECT
-     ------------------------------------------------------------------------ */
-  function renderFpComments() {
-    const container = document.getElementById('commentsListContainer');
-    const countEl = document.getElementById('commentCount');
-    if (!container) return;
-    const savedComments = JSON.parse(localStorage.getItem('comments_finalproject') || '[]');
-    if (countEl) countEl.textContent = savedComments.length;
-    if (savedComments.length === 0) {
-      container.innerHTML = '<p style="color:var(--color-text-muted); font-size:0.9rem; font-style:italic;">Be the first to share your reflections on this pearl journey.</p>';
-      return;
-    }
-    container.innerHTML = savedComments.map(c => `
-      <div class="comment-item-card" style="background:#FFFFFF; border:1px solid var(--color-border-hairline); border-radius:var(--radius-md); padding:0.85rem 1rem; margin-bottom:0.75rem; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-        <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
-          <strong style="color:var(--color-brand-primary); font-size:0.9rem;">${c.author}</strong>
-          <span style="font-size:0.75rem; color:var(--color-text-muted);">${c.time}</span>
-        </div>
-        <p style="font-size:0.9rem; color:var(--color-text-body); margin:0;">${c.text}</p>
-      </div>
-    `).join('');
-  }
-  window.renderFpComments = renderFpComments;
-
-  function syncFpLikeState() {
-    const isLiked = localStorage.getItem('liked_finalproject') === 'true';
-    const btn = document.getElementById('likeBtn_finalproject');
-    const countEl = document.getElementById('likeCount_finalproject');
-    if (btn && isLiked) btn.classList.add('liked');
-    if (countEl && typeof ARTICLES_DATA !== 'undefined') {
-      const art = ARTICLES_DATA.find(a => a.id === 'finalproject');
-      if (art) countEl.textContent = art.likes + (isLiked ? 1 : 0);
-    }
-  }
-
-  /* ------------------------------------------------------------------------
      INIT ALL
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', () => {
+    updateAudioButtons();
     setupHeroNacre();
     setupScrollObservers();
     renderFactorCarousel();
@@ -1379,11 +1339,5 @@
     window.selectDrillingMode('half');
     setupBaroquePointerInteraction();
     renderFpPoll();
-    renderFpComments();
-    syncFpLikeState();
-    if (typeof renderRelatedArticles === 'function' && typeof ARTICLES_DATA !== 'undefined') {
-      const fpArt = ARTICLES_DATA.find(a => a.id === 'finalproject');
-      if (fpArt) renderRelatedArticles(fpArt, true);
-    }
   });
 })();

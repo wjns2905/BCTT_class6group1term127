@@ -13,6 +13,7 @@
   let isWavesPlaying = false;
   let isWavesDucked = false;
   let userGestureUnlocked = false;
+  let userMutedWaves = false;
 
   function initOceanAudio() {
     if (audioCtx) return;
@@ -117,11 +118,12 @@
   }
 
   window.toggleOceanAudio = function () {
+    userMutedWaves = isWavesPlaying;
     setWavesAudio(!isWavesPlaying);
   };
 
   /* ------------------------------------------------------------------------
-     2. HERO NACRE INTERACTION & ENTER STORY
+     2. HERO NACRE INTERACTION & AUTO-ENTER STORY
      ------------------------------------------------------------------------ */
   function setupHeroNacre() {
     const hero = document.getElementById('fpHeroStage');
@@ -135,19 +137,50 @@
       hero.style.setProperty('--my', `${my.toFixed(1)}%`);
     });
 
+    let autoEnterTimer = null;
+    function enterHeroStory(withUserGesture) {
+      if (autoEnterTimer) {
+        clearTimeout(autoEnterTimer);
+        autoEnterTimer = null;
+      }
+      if (!hero.classList.contains('entered')) {
+        hero.classList.add('entered');
+      }
+      if (withUserGesture) {
+        userGestureUnlocked = true;
+        if (!userMutedWaves && !isWavesPlaying) {
+          setWavesAudio(true);
+        }
+      }
+      scheduleStageUpdate();
+    }
+
     const enterBtn = document.getElementById('fpEnterStoryBtn');
     if (enterBtn) {
       enterBtn.addEventListener('click', () => {
-        userGestureUnlocked = true;
-        hero.classList.add('entered');
-        setWavesAudio(true);
-        scheduleStageUpdate();
+        enterHeroStory(true);
       });
     }
 
-    // Unlock audio cleanly on any user interaction
-    const unlockOnce = () => {
+    // Auto-enter smoothly after the opening nacre + title reveal (~1.8s),
+    // or immediately if the user starts scrolling
+    autoEnterTimer = setTimeout(() => {
+      enterHeroStory(false);
+    }, 1800);
+
+    window.addEventListener('scroll', () => {
+      if (!hero.classList.contains('entered')) {
+        enterHeroStory(false);
+      }
+    }, { passive: true, once: true });
+
+    // Unlock audio cleanly on first user interaction
+    const unlockOnce = (e) => {
       userGestureUnlocked = true;
+      const clickedAudioToggle = e && e.target && e.target.closest && e.target.closest('[data-fp-audio-toggle]');
+      if (!clickedAudioToggle && !userMutedWaves && !isWavesPlaying) {
+        setWavesAudio(true);
+      }
       if (activeStageVideo && activeStageVideo.dataset.fpHasAudio === 'true' && !activeStageVideo.dataset.userMuted) {
         activeStageVideo.muted = false;
         duckOceanAudio(true);

@@ -380,6 +380,21 @@
       }
     });
 
+    // 2b. Progressive SVG S-curve draw & node activation in Chapter I Mindmap
+    updateMindmapSpineScroll(vh);
+
+    // 2c. Gentle vertical parallax drift on visible documentary backdrops
+    document.querySelectorAll('.fp-doc-hero .fp-doc-media').forEach(media => {
+      const host = media.parentElement;
+      if (!host) return;
+      const r = host.getBoundingClientRect();
+      if (r.bottom > -40 && r.top < vh + 40) {
+        const progress = ((r.top + r.height * 0.5) - vh * 0.5) / (vh + r.height);
+        const shift = Math.max(-26, Math.min(26, progress * 48));
+        media.style.setProperty('--fp-parallax-y', `${shift.toFixed(1)}px`);
+      }
+    });
+
     // 3. Non-video animated elements: auto-play in center, pause when scrolled away
     const larvaHeader = document.getElementById('fpLarvaHeader');
     if (larvaHeader) {
@@ -425,7 +440,76 @@
     }
   }
 
+  let mindmapSpineLength = 0;
+
+  function syncMindmapSpineGeometry() {
+    const wrap = document.getElementById('fpMindmapWrap');
+    const svg = document.getElementById('fpMindmapSvg');
+    const guide = document.getElementById('fpSpineGuidePath');
+    const draw = document.getElementById('fpSpineDrawPath');
+    if (!wrap || !svg || !guide || !draw) return;
+
+    const wrapRect = wrap.getBoundingClientRect();
+    const h = Math.max(200, Math.round(wrap.clientHeight || wrapRect.height || 1200));
+    const nodes = Array.from(wrap.querySelectorAll('.fp-step-node'));
+    if (!nodes.length) return;
+
+    svg.setAttribute('viewBox', `0 0 120 ${h}`);
+
+    const ys = nodes.map(node => {
+      const nr = node.getBoundingClientRect();
+      return Math.round((nr.top + nr.height * 0.5) - wrapRect.top);
+    });
+
+    // Build smooth S-curve passing tangentially through x=60 at every node center
+    let d = `M60 0 L60 ${ys[0]}`;
+    for (let i = 0; i < ys.length - 1; i++) {
+      const yA = ys[i];
+      const yB = ys[i + 1];
+      const dy = Math.max(40, yB - yA);
+      const midY = yA + dy * 0.5;
+      const peakX = i % 2 === 0 ? 88 : 32;
+      d += ` C60 ${(yA + dy * 0.24).toFixed(1)}, ${peakX} ${(midY - dy * 0.20).toFixed(1)}, ${peakX} ${midY.toFixed(1)}`;
+      d += ` C${peakX} ${(midY + dy * 0.20).toFixed(1)}, 60 ${(yB - dy * 0.24).toFixed(1)}, 60 ${yB}`;
+    }
+    d += ` L60 ${h}`;
+
+    guide.setAttribute('d', d);
+    draw.setAttribute('d', d);
+    try {
+      mindmapSpineLength = draw.getTotalLength() || h;
+      draw.style.strokeDasharray = `${mindmapSpineLength}`;
+      updateMindmapSpineScroll(window.innerHeight || 900);
+    } catch (e) {
+      mindmapSpineLength = 0;
+    }
+  }
+
+  function updateMindmapSpineScroll(vh) {
+    const wrap = document.getElementById('fpMindmapWrap');
+    const draw = document.getElementById('fpSpineDrawPath');
+    if (!wrap || !draw || !mindmapSpineLength) return;
+
+    const r = wrap.getBoundingClientRect();
+    const triggerY = vh * 0.62;
+    const raw = (triggerY - r.top) / Math.max(1, r.height);
+    const pct = Math.max(0, Math.min(1, raw));
+    draw.style.strokeDashoffset = `${(mindmapSpineLength * (1 - pct)).toFixed(1)}`;
+
+    wrap.querySelectorAll('.fp-mindmap-step').forEach(step => {
+      const node = step.querySelector('.fp-step-node');
+      if (!node) return;
+      const nr = node.getBoundingClientRect();
+      step.classList.toggle('is-spine-lit', nr.top + nr.height * 0.5 <= triggerY + 12);
+    });
+  }
+
   function setupScrollObservers() {
+    syncMindmapSpineGeometry();
+    window.addEventListener('load', syncMindmapSpineGeometry);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncMindmapSpineGeometry);
+    }
     // Tag editorial blocks that do not already declare .fp-reveal
     document.querySelectorAll('.fp-split-block, .fp-quote-overlap-card, .fp-carousel-stage, .fp-sorting-game, .fp-pearl-lab-shell, .fp-grading-box, .fp-drilling-card, .fp-baroque-playground, .fp-3col-perspectives, .fp-mindset-shift-card, .fp-dyk-circles-grid').forEach(el => {
       if (!el.closest('#fpHeroStage')) {
@@ -498,7 +582,10 @@
     }
 
     window.addEventListener('scroll', scheduleStageUpdate, { passive: true });
-    window.addEventListener('resize', scheduleStageUpdate, { passive: true });
+    window.addEventListener('resize', () => {
+      syncMindmapSpineGeometry();
+      scheduleStageUpdate();
+    }, { passive: true });
     scheduleStageUpdate();
   }
 
@@ -1094,25 +1181,29 @@
   let baroqueAnimId = null;
 
   function dropBaroquePearls() {
+    const playground = document.getElementById('fpBaroquePlayground');
     const canvas = document.getElementById('fpBaroqueCanvas');
     if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const w = (canvas.width = rect.width || 800);
-    const h = (canvas.height = rect.height || 360);
+    // Always measure unscaled CSS layout box so .fp-anim-expand never shrinks canvas resolution
+    const w = (canvas.width = (playground && playground.clientWidth) || canvas.clientWidth || 800);
+    const h = (canvas.height = (playground && playground.clientHeight) || canvas.clientHeight || 290);
+    const scaleMob = w < 520 ? 0.76 : 1;
 
     const shapes = [
-      { rx: 28, ry: 22, lobes: [1.08, 0.92, 1.12, 0.88, 1.04, 0.95] },
-      { rx: 32, ry: 25, lobes: [0.92, 1.14, 0.96, 1.10, 0.86, 1.06] },
-      { rx: 24, ry: 29, lobes: [1.05, 0.88, 1.15, 0.92, 1.08, 0.90] },
-      { rx: 35, ry: 26, lobes: [1.12, 0.94, 0.90, 1.14, 0.96, 1.05] }
+      { rx: 28 * scaleMob, ry: 22 * scaleMob, lobes: [1.08, 0.92, 1.12, 0.88, 1.04, 0.95] },
+      { rx: 32 * scaleMob, ry: 25 * scaleMob, lobes: [0.92, 1.14, 0.96, 1.10, 0.86, 1.06] },
+      { rx: 24 * scaleMob, ry: 29 * scaleMob, lobes: [1.05, 0.88, 1.15, 0.92, 1.08, 0.90] },
+      { rx: 35 * scaleMob, ry: 26 * scaleMob, lobes: [1.12, 0.94, 0.90, 1.14, 0.96, 1.05] }
     ];
     const tints = ['#F7F7F5', '#EDE9E0', '#E6EEF2', '#F2EAF0', '#ECE8DE'];
 
+    const marginX = Math.min(54, w * 0.1);
+    const spanX = Math.max(80, w - marginX * 2);
     baroquePearls = Array.from({ length: 14 }, (_, i) => {
       const s = shapes[i % shapes.length];
       return {
-        x: 60 + ((w - 120) / 13) * i + (Math.random() - 0.5) * 28,
-        y: 42 + Math.random() * 75,
+        x: marginX + (spanX / 13) * i + (Math.random() - 0.5) * 16,
+        y: 44 + Math.random() * 64,
         vx: (Math.random() - 0.5) * 1.6,
         vy: Math.random() * 1.5,
         rot: Math.random() * Math.PI * 2,
@@ -1234,8 +1325,20 @@
   }
 
   function setupBaroquePointerInteraction() {
+    const playground = document.getElementById('fpBaroquePlayground');
     const canvas = document.getElementById('fpBaroqueCanvas');
     if (!canvas) return;
+    if (playground && 'ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => {
+        if (!baroqueDropped) return;
+        const newW = playground.clientWidth || canvas.clientWidth;
+        const newH = playground.clientHeight || canvas.clientHeight;
+        if (newW && newH && (Math.abs(newW - canvas.width) > 4 || Math.abs(newH - canvas.height) > 4)) {
+          dropBaroquePearls();
+        }
+      });
+      ro.observe(playground);
+    }
     canvas.addEventListener('pointermove', (e) => {
       const rect = canvas.getBoundingClientRect();
       const mx = e.clientX - rect.left;

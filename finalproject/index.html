@@ -98,12 +98,12 @@
     <section class="fp-section fp-section-porcelain" id="intro">
       <div class="fp-container">
         <div class="fp-nutgraf-grid">
-          <div class="fp-reveal fp-anim-wipe">
+          <div class="fp-reveal fp-anim-glide-left">
             <p class="fp-lead-prose">
               For over three decades, nestled within the sheltered waters of Ha Long Bay, pearl farming has yielded treasures that embody the signature beauty of this heritage seascape. Yet behind the lustrous, perfectly round pearls the world commonly recognizes lies a vast majority of gems marked by irregular shapes or natural imperfections.
             </p>
           </div>
-          <div class="fp-nutgraf-media fp-reveal fp-anim-expand">
+          <div class="fp-nutgraf-media fp-reveal fp-anim-glide-right fp-anim-photo-settle">
             <img src="../assets/images/finalproject/company_halong_bay.jpg" alt="Ha Long Pearl Farm nestled in Ha Long Bay" onerror="handleImageError(this)">
           </div>
         </div>
@@ -186,14 +186,16 @@
         </div>
 
         <div class="fp-mindmap-wrap" id="fpMindmapWrap">
-          <!-- Winding S-Curve Spine SVG -->
-          <svg class="fp-mindmap-svg-spine" viewBox="0 0 120 1200" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M60 0 C60 95, 92 120, 92 180 C92 240, 28 280, 28 360 C28 440, 92 480, 92 580 C92 680, 28 730, 28 830 C28 930, 92 980, 92 1080 C92 1140, 60 1170, 60 1200"
-                  fill="none" stroke="#8FB3C4" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>
+          <!-- Progressive S-Curve Spine SVG (computed cleanly through node centers) -->
+          <svg class="fp-mindmap-svg-spine" id="fpMindmapSvg" viewBox="0 0 120 1200" preserveAspectRatio="none" aria-hidden="true">
+            <path id="fpSpineGuidePath" d="M60 0 L60 1200"
+                  fill="none" stroke="#B7CDD9" stroke-width="2.2" stroke-dasharray="6 7" stroke-linecap="round"/>
+            <path id="fpSpineDrawPath" d="M60 0 L60 1200"
+                  fill="none" stroke="#2D6178" stroke-width="2.8" stroke-linecap="round"/>
           </svg>
 
           <!-- 01 -->
-          <div class="fp-mindmap-step is-even fp-reveal fp-anim-wipe">
+          <div class="fp-mindmap-step is-even fp-reveal">
             <div class="fp-step-node">01</div>
             <div class="fp-step-media-wrap">
               <div class="fp-step-offset-plate"></div>
@@ -212,7 +214,7 @@
           </div>
 
           <!-- 02 -->
-          <div class="fp-mindmap-step is-odd fp-reveal fp-anim-wipe">
+          <div class="fp-mindmap-step is-odd fp-reveal">
             <div class="fp-step-node">02</div>
             <div class="fp-step-text fp-align-right">
               <h4 class="fp-step-title">Sea farming and Sorting</h4>
@@ -231,7 +233,7 @@
           </div>
 
           <!-- 03 -->
-          <div class="fp-mindmap-step is-even fp-reveal fp-anim-wipe">
+          <div class="fp-mindmap-step is-even fp-reveal">
             <div class="fp-step-node">03</div>
             <div class="fp-step-media-wrap">
               <div class="fp-step-offset-plate"></div>
@@ -250,7 +252,7 @@
           </div>
 
           <!-- 04 -->
-          <div class="fp-mindmap-step is-odd fp-reveal fp-anim-wipe">
+          <div class="fp-mindmap-step is-odd fp-reveal">
             <div class="fp-step-node">04</div>
             <div class="fp-step-text fp-align-right">
               <h4 class="fp-step-title">Open-sea cultivation</h4>
@@ -269,7 +271,7 @@
           </div>
 
           <!-- 05 -->
-          <div class="fp-mindmap-step is-even fp-reveal fp-anim-wipe">
+          <div class="fp-mindmap-step is-even fp-reveal">
             <div class="fp-step-node">05</div>
             <div class="fp-step-media-wrap">
               <div class="fp-step-offset-plate"></div>
@@ -294,7 +296,7 @@
         <div class="fp-container">
           <div class="fp-quote-overlap-card fp-reveal fp-anim-expand">
             <div class="fp-quote-mark-pill">“</div>
-            <div class="fp-quote-portrait-wrap">
+            <div class="fp-quote-portrait-wrap is-bottom-anchored">
               <img src="../assets/images/finalproject/farmer_worker_cutout.png" alt="A farm worker at the Ha Long cultivation site" onerror="handleImageError(this)">
             </div>
             <div>
@@ -407,7 +409,7 @@
 
           <div class="fp-quote-overlap-card fp-reveal fp-anim-expand">
             <div class="fp-quote-mark-pill">“</div>
-            <div class="fp-quote-portrait-wrap">
+            <div class="fp-quote-portrait-wrap is-bottom-anchored">
               <img src="../assets/images/finalproject/mr_tuan_cutout.png" alt="Mr. Tuan, Assistant at Ha Long Pearl Joint Stock Company" onerror="handleImageError(this)">
             </div>
             <div>
@@ -442,7 +444,9 @@
 
             <div class="fp-4types-grid">
               <article class="fp-pearl-type-card">
-                <img src="../assets/images/finalproject/pearl_round.jpg" alt="Round Pearls" onerror="handleImageError(this)">
+                <div class="fp-pearl-type-media">
+                  <img src="../assets/images/finalproject/pearl_round.jpg" alt="Round Pearls" onerror="handleImageError(this)">
+                </div>
                 <div class="fp-pearl-type-body">
                   <strong>Round Pearls</strong>
                   Nearly perfectly round shape, smooth surface, minimal blemishes (High standard, successful).
@@ -450,7 +454,9 @@
               </article>
 
               <article class="fp-pearl-type-card">
-                <img src="../assets/images/finalproject/pearl_baroque.jpg" alt="Baroque Pearls" style="object-position:48% 82%; transform:scale(1.65); transform-origin:48% 64%;" onerror="handleImageError(this)">
+                <div class="fp-pearl-type-media">
+                  <img src="../assets/images/finalproject/pearl_baroque.jpg" alt="Baroque Pearls" style="object-position:48% 82%; transform:scale(1.65); transform-origin:48% 64%;" onerror="handleImageError(this)">
+                </div>
                 <div class="fp-pearl-type-body">
                   <strong>Baroque Pearls</strong>
                   Free-form, one-of-a-kind asymmetrical shape, retaining strong luster and rich nacre glow (Standard-compliant, successful).
@@ -458,7 +464,9 @@
               </article>
 
               <article class="fp-pearl-type-card">
-                <img src="../assets/images/finalproject/pearl_blemished.jpg" alt="Blemished Pearls" onerror="handleImageError(this)">
+                <div class="fp-pearl-type-media">
+                  <img src="../assets/images/finalproject/pearl_blemished.jpg" alt="Blemished Pearls" onerror="handleImageError(this)">
+                </div>
                 <div class="fp-pearl-type-body">
                   <strong>Blemished Pearls</strong>
                   Pearls with surface imperfections such as dents, bumps, spots, or ridges that still meet crafting standards (Standard-compliant, successful).
@@ -466,7 +474,9 @@
               </article>
 
               <article class="fp-pearl-type-card">
-                <img src="../assets/images/finalproject/pearl_damaged.png" alt="Severely Flawed Pearls" onerror="handleImageError(this)">
+                <div class="fp-pearl-type-media">
+                  <img src="../assets/images/finalproject/pearl_damaged.png" alt="Severely Flawed Pearls" onerror="handleImageError(this)">
+                </div>
                 <div class="fp-pearl-type-body">
                   <strong>Severely Flawed Pearls</strong>
                   Cracked, peeling nacre, chalky calcification, exposed nucleus, or dull luster; unsuitable for crafting (Non-compliant).
@@ -899,11 +909,11 @@
                     <stop offset="100%" stop-color="#B9B2A4"/>
                   </radialGradient>
                 </defs>
-                <circle cx="150" cy="150" r="108" fill="url(#fpDrillPearlGrad)" stroke="#9C9282" stroke-width="1.5"/>
-                <rect id="fpDrillHoleRect" x="141" y="150" width="18" height="108" rx="7" fill="#726B5D"/>
-                <rect id="fpDrillPinRect" x="146" y="156" width="8" height="130" rx="4" fill="#BA9E63"/>
-                <line x1="158" y1="150" x2="228" y2="118" stroke="#6E6352" stroke-width="1.4"/>
-                <text id="fpDrillCalloutText" x="234" y="122" font-size="13.5" font-weight="700" fill="#544B3D">Partial drill pocket</text>
+                <circle cx="130" cy="150" r="102" fill="url(#fpDrillPearlGrad)" stroke="#9C9282" stroke-width="1.5"/>
+                <rect id="fpDrillHoleRect" x="121" y="150" width="18" height="102" rx="7" fill="#726B5D"/>
+                <rect id="fpDrillPinRect" x="126" y="156" width="8" height="126" rx="4" fill="#BA9E63"/>
+                <line x1="138" y1="150" x2="206" y2="118" stroke="#6E6352" stroke-width="1.4"/>
+                <text id="fpDrillCalloutText" x="212" y="122" font-size="13.5" font-weight="700" fill="#544B3D">Partial drill pocket</text>
               </svg>
             </div>
 
@@ -918,7 +928,7 @@
           <!-- Workshop Interview with Mr. Tuan -->
           <div class="fp-quote-overlap-card fp-reveal fp-anim-expand" style="margin-top:4rem;">
             <div class="fp-quote-mark-pill">“</div>
-            <div class="fp-quote-portrait-wrap">
+            <div class="fp-quote-portrait-wrap is-bottom-anchored">
               <img src="../assets/images/finalproject/mr_tuan_cutout.png" alt="Mr. Tuan interviewed at the crafting workshop" onerror="handleImageError(this)">
             </div>
             <div>
@@ -931,15 +941,15 @@
 
           <!-- Embracing the difference + Interactive Baroque Falling Pearls -->
           <div style="margin-top:4rem;">
-            <div style="text-align:center; max-width:740px; margin:0 auto 1.5rem auto;">
+            <div style="text-align:center; max-width:740px; margin:0 auto 1.25rem auto;">
               <h3 class="fp-display-lg fp-reveal fp-anim-wipe">Embracing the difference</h3>
-              <p class="fp-prose fp-reveal fp-anim-fade" style="margin-bottom:0;">
+              <p class="fp-prose fp-reveal fp-anim-fade" style="margin-bottom:0.85rem;">
                 Yet not every imperfection needs to be hidden. With Baroque pearls, those very irregular curves can become the starting point for a bespoke design.
               </p>
+              <div class="fp-baroque-hint fp-reveal fp-anim-fade">Move cursor or click to scatter baroque forms</div>
             </div>
 
             <div class="fp-baroque-playground fp-reveal fp-anim-expand" id="fpBaroquePlayground">
-              <div class="fp-baroque-hint">Move cursor or click to scatter baroque forms</div>
               <canvas id="fpBaroqueCanvas" class="fp-baroque-canvas"></canvas>
             </div>
           </div>
@@ -972,10 +982,10 @@
           </div>
 
           <div class="fp-showroom-split">
-            <div class="fp-reveal fp-anim-wipe fp-showroom-photo-left">
+            <div class="fp-reveal fp-anim-glide-left fp-anim-photo-settle fp-showroom-photo-left">
               <img src="../assets/images/finalproject/showroom_staff.jpg" alt="Showroom staff member presenting pearl designs at the counter" onerror="handleImageError(this)">
             </div>
-            <div class="fp-reveal fp-anim-fade fp-showroom-right-col">
+            <div class="fp-reveal fp-anim-glide-right fp-showroom-right-col">
               <div>
                 <blockquote style="font-family:var(--font-display); font-size:1.3rem; font-style:italic; line-height:1.6; color:var(--fp-marine-950); margin:0 0 0.75rem 0;">
                   “They offer a distinctive, one-of-a-kind look without duplicating other pieces. [...] Since irregular pearls are priced lower than top-grade round ones, they also make an ideal choice for gifts.”
@@ -998,7 +1008,7 @@
             </div>
 
             <div class="fp-3col-perspectives">
-              <div class="fp-perspective-side fp-reveal fp-anim-wipe">
+              <div class="fp-perspective-side fp-reveal fp-anim-glide-left fp-anim-photo-settle">
                 <img src="../assets/images/finalproject/beauty_traditional.jpg" alt="Traditional Beauty: Symmetry and uniformity" onerror="handleImageError(this)">
                 <div style="padding:1rem 0.25rem;">
                   <h4 style="font-family:var(--font-display); font-size:1.25rem; font-weight:700; margin:0 0 0.35rem 0;">Traditional Beauty</h4>
@@ -1016,7 +1026,7 @@
                 </div>
               </div>
 
-              <div class="fp-perspective-side fp-reveal fp-anim-wipe">
+              <div class="fp-perspective-side fp-reveal fp-anim-glide-right fp-anim-photo-settle">
                 <img src="../assets/images/finalproject/beauty_unconventional.jpg" alt="Unconventional Beauty: Individual character and one-of-a-kind appeal" onerror="handleImageError(this)">
                 <div style="padding:1rem 0.25rem;">
                   <h4 style="font-family:var(--font-display); font-size:1.25rem; font-weight:700; margin:0 0 0.35rem 0;">Unconventional Beauty</h4>

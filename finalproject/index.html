@@ -530,8 +530,16 @@
               <div class="fp-game-pearl-slot" data-pearl-id="D" draggable="true" onclick="inspectGamePearl('D')">
                 <div class="fp-spec-pearl fp-spec-damaged">
                   <svg viewBox="0 0 100 100" aria-hidden="true">
-                    <path d="M24 22 L46 42 L38 66 L20 76 M46 42 L68 35 L82 54 M52 54 L64 80 M38 66 L54 70" stroke="#4D483E" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-                    <ellipse cx="70" cy="36" rx="11" ry="14" fill="rgba(166,158,136,0.65)" stroke="#625C4F" stroke-width="2"/>
+                    <defs>
+                      <radialGradient id="fpDmgNucleusGrad" cx="42%" cy="38%" r="60%">
+                        <stop offset="0%" stop-color="#DDD4C0"/>
+                        <stop offset="65%" stop-color="#B9AE97"/>
+                        <stop offset="100%" stop-color="#877D6B"/>
+                      </radialGradient>
+                    </defs>
+                    <path d="M56 18 C72 20, 84 32, 82 52 C78 62, 66 58, 58 46 C50 36, 52 24, 56 18 Z" fill="url(#fpDmgNucleusGrad)" stroke="#685F4F" stroke-width="1.5"/>
+                    <path d="M22 26 L44 43 L37 68 L20 77 M44 43 L62 35 M48 53 L64 81 M37 68 L53 71" stroke="#474137" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                    <path d="M23 27 L45 44 L38 69" stroke="rgba(255,255,255,0.45)" stroke-width="1" fill="none" stroke-linecap="round"/>
                   </svg>
                 </div>
                 <span style="font-size:0.8rem; font-weight:700; letter-spacing:0.12em;">PEARL D</span>
@@ -675,33 +683,56 @@
                 <div class="fp-luster-stage">
                   <svg class="fp-luster-svg" viewBox="0 0 520 310" role="img" aria-label="3D pearl luster and light angle simulator">
                     <defs>
-                      <radialGradient id="fpPearlShadeGrad" cx="50%" cy="50%" r="58%" fx="34%" fy="30%">
-                        <stop offset="0%" stop-color="#FFFFFF"/>
-                        <stop offset="32%" stop-color="#ECEEEB"/>
-                        <stop offset="68%" stop-color="#C8CFD4"/>
-                        <stop offset="100%" stop-color="#76848D"/>
+                      <radialGradient id="fpPearlShadeGrad" cx="50%" cy="50%" r="54%" fx="34%" fy="30%">
+                        <stop offset="0%" stop-color="#FFFEFB"/>
+                        <stop offset="28%" stop-color="#F6F4EE"/>
+                        <stop offset="56%" stop-color="#DFE3E6"/>
+                        <stop offset="78%" stop-color="#A7B4BD"/>
+                        <stop offset="93%" stop-color="#75848E"/>
+                        <stop offset="100%" stop-color="#96A9B5"/>
                       </radialGradient>
-                      <radialGradient id="fpPearlNacreGlow" cx="72%" cy="74%" r="48%">
-                        <stop offset="0%" stop-color="rgba(167, 218, 232, 0.35)"/>
-                        <stop offset="60%" stop-color="rgba(214, 194, 236, 0.16)"/>
+                      <radialGradient id="fpPearlOrientHalo" cx="62%" cy="66%" r="58%">
+                        <stop offset="0%" stop-color="rgba(164, 224, 232, 0.34)"/>
+                        <stop offset="42%" stop-color="rgba(232, 186, 206, 0.24)"/>
+                        <stop offset="75%" stop-color="rgba(192, 178, 232, 0.14)"/>
                         <stop offset="100%" stop-color="rgba(255, 255, 255, 0)"/>
+                      </radialGradient>
+                      <radialGradient id="fpPearlFloorShadow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="rgba(4, 10, 14, 0.72)"/>
+                        <stop offset="55%" stop-color="rgba(6, 15, 21, 0.36)"/>
+                        <stop offset="100%" stop-color="rgba(6, 15, 21, 0)"/>
+                      </radialGradient>
+                      <radialGradient id="fpOrbGlowGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FFF9E6"/>
+                        <stop offset="45%" stop-color="#F3DFAA"/>
+                        <stop offset="100%" stop-color="rgba(243, 223, 170, 0)"/>
                       </radialGradient>
                       <filter id="fpLusterBlurFilter" x="-60%" y="-60%" width="220%" height="220%">
                         <feGaussianBlur stdDeviation="4.5"/>
                       </filter>
+                      <filter id="fpPearlNacreTex" x="0%" y="0%" width="100%" height="100%">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.14" numOctaves="3" result="noise"/>
+                        <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.045 0"/>
+                        <feComposite in2="SourceGraphic" operator="in"/>
+                      </filter>
                     </defs>
 
-                    <ellipse cx="260" cy="284" rx="108" ry="13" fill="rgba(4, 10, 14, 0.55)"/>
-                    <circle id="fpLusterOrb" cx="105" cy="65" r="14" fill="#F5E5B8" opacity="0.95"/>
-                    <line id="fpLusterRay1" x1="115" y1="55" x2="185" y2="105" stroke="#EADBC0" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.82"/>
-                    <line id="fpLusterRay2" x1="100" y1="78" x2="170" y2="128" stroke="#EADBC0" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.82"/>
+                    <ellipse cx="260" cy="282" rx="116" ry="16" fill="url(#fpPearlFloorShadow)"/>
+                    <ellipse cx="260" cy="276" rx="48" ry="6" fill="rgba(210, 232, 240, 0.16)"/>
+                    <circle cx="105" cy="65" r="28" fill="url(#fpOrbGlowGrad)" opacity="0.45"/>
+                    <circle id="fpLusterOrb" cx="105" cy="65" r="12" fill="#FFF7DF" opacity="0.96"/>
+                    <line id="fpLusterRay1" x1="115" y1="55" x2="185" y2="105" stroke="#EADBC0" stroke-width="1.4" stroke-dasharray="5 6" opacity="0.72"/>
+                    <line id="fpLusterRay2" x1="100" y1="78" x2="170" y2="128" stroke="#EADBC0" stroke-width="1.4" stroke-dasharray="5 6" opacity="0.72"/>
 
-                    <circle cx="260" cy="165" r="104" fill="url(#fpPearlShadeGrad)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
-                    <circle cx="260" cy="165" r="104" fill="url(#fpPearlNacreGlow)"/>
+                    <circle cx="260" cy="165" r="104" fill="url(#fpPearlShadeGrad)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+                    <circle cx="260" cy="165" r="104" fill="url(#fpPearlOrientHalo)"/>
+                    <circle cx="260" cy="165" r="104" filter="url(#fpPearlNacreTex)"/>
 
+                    <!-- Curved studio softbox reflection panels -->
                     <g id="fpLusterSpecular" transform="translate(215, 118) rotate(-35)" filter="url(#fpLusterBlurFilter)">
-                      <rect x="-24" y="-22" width="20" height="44" rx="4" fill="#FFFFFF" opacity="0.92"/>
-                      <rect x="4" y="-20" width="18" height="40" rx="4" fill="#FFFFFF" opacity="0.88"/>
+                      <path d="M-24 -22 Q-12 -26 -2 -22 L-4 20 Q-14 23 -23 18 Z" fill="#FFFFFF" opacity="0.94"/>
+                      <path d="M4 -20 Q14 -22 22 -15 L19 18 Q11 21 3 19 Z" fill="#FFFFFF" opacity="0.88"/>
+                      <ellipse cx="0" cy="-28" rx="14" ry="4" fill="rgba(255, 252, 240, 0.55)"/>
                     </g>
                   </svg>
                 </div>
@@ -790,32 +821,45 @@
                 </p>
 
                 <div class="fp-coating-svg-wrap">
-                  <svg viewBox="0 0 340 245" width="100%" role="img" aria-label="Nacre coating thickness cross-section diagram">
+                  <svg viewBox="0 0 360 250" width="100%" role="img" aria-label="Nacre coating thickness cross-section diagram">
                     <defs>
-                      <radialGradient id="fpCoatingExterior" cx="35%" cy="30%" r="70%">
-                        <stop offset="0%" stop-color="#FFFFFF"/>
-                        <stop offset="55%" stop-color="#ECE9E0"/>
-                        <stop offset="100%" stop-color="#B5B3AC"/>
+                      <radialGradient id="fpCoatingExterior" cx="34%" cy="28%" r="72%">
+                        <stop offset="0%" stop-color="#FFFEFC"/>
+                        <stop offset="22%" stop-color="#F6F3EC"/>
+                        <stop offset="56%" stop-color="#E1E4E6"/>
+                        <stop offset="86%" stop-color="#ACB5BB"/>
+                        <stop offset="100%" stop-color="#CFD6DA"/>
+                      </radialGradient>
+                      <radialGradient id="fpShellNucleusGrad" cx="38%" cy="34%" r="68%">
+                        <stop offset="0%" stop-color="#E8DFCE"/>
+                        <stop offset="48%" stop-color="#C9BCA4"/>
+                        <stop offset="86%" stop-color="#9B8E76"/>
+                        <stop offset="100%" stop-color="#7D725E"/>
                       </radialGradient>
                       <clipPath id="fpRightHalfClip">
-                        <rect x="130" y="0" width="210" height="245"/>
+                        <rect x="130" y="0" width="230" height="250"/>
                       </clipPath>
                     </defs>
 
-                    <circle cx="130" cy="122" r="106" fill="url(#fpCoatingExterior)" stroke="#8F8678" stroke-width="1.5"/>
+                    <ellipse cx="130" cy="234" rx="76" ry="9" fill="rgba(24, 38, 46, 0.16)"/>
+                    <circle cx="130" cy="122" r="106" fill="url(#fpCoatingExterior)" stroke="#9CA5AB" stroke-width="1"/>
+                    <ellipse cx="94" cy="76" rx="22" ry="13" transform="rotate(-32 94 76)" fill="rgba(255,255,255,0.88)"/>
 
                     <g id="fpCoatingCutawayGroup" style="transition:opacity 0.3s ease;">
                       <g clip-path="url(#fpRightHalfClip)">
-                        <g id="fpCoatingRingsGroup" stroke="#8F8678" stroke-width="1.2">
-                          <circle cx="130" cy="122" r="76" fill="#DDD6C7"/>
-                          <circle cx="130" cy="122" r="83" fill="#EAE4D8"/>
-                          <circle cx="130" cy="122" r="90" fill="#DCD5C6"/>
-                          <circle cx="130" cy="122" r="98" fill="#EAE4D8"/>
-                          <circle cx="130" cy="122" r="106" fill="#DCD5C6"/>
+                        <g id="fpCoatingRingsGroup" stroke="rgba(96, 122, 136, 0.42)" stroke-width="0.9">
+                          <circle cx="130" cy="122" r="106" fill="#F2ECE4"/>
+                          <circle cx="130" cy="122" r="98" fill="#DFECF1"/>
+                          <circle cx="130" cy="122" r="90" fill="#F4E5EB"/>
+                          <circle cx="130" cy="122" r="83" fill="#E3EFEA"/>
+                          <circle cx="130" cy="122" r="76" fill="#F7F3EA"/>
                         </g>
-                        <circle id="fpCoatingNucleus" cx="130" cy="122" r="68" fill="#A9A08F" stroke="#7E7565" stroke-width="1.5"/>
+                        <circle id="fpCoatingNucleus" cx="130" cy="122" r="68" fill="url(#fpShellNucleusGrad)" stroke="#7B705D" stroke-width="1.3"/>
+                        <path d="M134 72 C158 84, 174 102, 174 126 C174 148, 160 166, 138 176" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.4"/>
+                        <path d="M134 88 C150 96, 162 110, 162 126 C162 140, 152 152, 138 160" fill="none" stroke="rgba(90,78,60,0.22)" stroke-width="1.1"/>
                       </g>
-                      <line x1="130" y1="16" x2="130" y2="228" stroke="#7E7565" stroke-width="1.5"/>
+                      <line x1="130" y1="16" x2="130" y2="228" stroke="#6B6458" stroke-width="1.6"/>
+                      <line x1="131.5" y1="18" x2="131.5" y2="226" stroke="rgba(255,255,255,0.75)" stroke-width="1"/>
                       <line x1="205" y1="62" x2="262" y2="34" stroke="#6E6352" stroke-width="1.4"/>
                       <text x="268" y="34" font-size="13" font-weight="800" fill="#544B3D">Nacre</text>
                       <text x="268" y="50" font-size="12" fill="#6E6352">layers</text>
@@ -933,15 +977,30 @@
             <div class="fp-drilling-blueprint">
               <svg viewBox="0 0 430 295" width="100%" role="img" aria-label="Pearl drilling technique diagram">
                 <defs>
-                  <radialGradient id="fpDrillPearlGrad" cx="35%" cy="30%" r="70%">
-                    <stop offset="0%" stop-color="#FFFFFF"/>
-                    <stop offset="60%" stop-color="#E8E4DA"/>
-                    <stop offset="100%" stop-color="#B9B2A4"/>
+                  <radialGradient id="fpDrillPearlGrad" cx="34%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#FFFEFC"/>
+                    <stop offset="28%" stop-color="#F5F2EA"/>
+                    <stop offset="68%" stop-color="#D4D2CA"/>
+                    <stop offset="94%" stop-color="#9B978C"/>
+                    <stop offset="100%" stop-color="#BCC2C4"/>
                   </radialGradient>
+                  <linearGradient id="fpDrillChannelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#4A4439"/>
+                    <stop offset="45%" stop-color="#756E5E"/>
+                    <stop offset="100%" stop-color="#3E3930"/>
+                  </linearGradient>
+                  <linearGradient id="fpGoldPinGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#9C7B38"/>
+                    <stop offset="35%" stop-color="#F3DD9E"/>
+                    <stop offset="65%" stop-color="#CEAA59"/>
+                    <stop offset="100%" stop-color="#7D5F24"/>
+                  </linearGradient>
                 </defs>
-                <circle cx="130" cy="150" r="102" fill="url(#fpDrillPearlGrad)" stroke="#9C9282" stroke-width="1.5"/>
-                <rect id="fpDrillHoleRect" x="121" y="150" width="18" height="102" rx="7" fill="#726B5D"/>
-                <rect id="fpDrillPinRect" x="126" y="156" width="8" height="126" rx="4" fill="#BA9E63"/>
+                <ellipse cx="130" cy="266" rx="78" ry="10" fill="rgba(24, 38, 46, 0.14)"/>
+                <circle cx="130" cy="150" r="102" fill="url(#fpDrillPearlGrad)" stroke="#9C9282" stroke-width="1"/>
+                <ellipse cx="92" cy="102" rx="22" ry="12" transform="rotate(-32 92 102)" fill="rgba(255,255,255,0.88)"/>
+                <rect id="fpDrillHoleRect" x="121" y="150" width="18" height="102" rx="6" fill="url(#fpDrillChannelGrad)" stroke="rgba(40,34,26,0.35)" stroke-width="1"/>
+                <rect id="fpDrillPinRect" x="126" y="156" width="8" height="126" rx="4" fill="url(#fpGoldPinGrad)"/>
                 <line x1="138" y1="150" x2="206" y2="118" stroke="#6E6352" stroke-width="1.4"/>
                 <text id="fpDrillCalloutText" x="212" y="122" font-size="13.5" font-weight="700" fill="#544B3D">Partial drill pocket</text>
               </svg>

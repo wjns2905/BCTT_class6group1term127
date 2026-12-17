@@ -1049,7 +1049,7 @@
     });
 
     if (pearl && BODY_COLORS[curBodyColor]) {
-      pearl.style.background = `radial-gradient(circle at 30% 26%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.35) 14%, transparent 40%), ${BODY_COLORS[curBodyColor].bg}`;
+      pearl.style.background = `radial-gradient(ellipse 20% 13% at 31% 24%, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.45) 52%, transparent 100%), radial-gradient(circle at 72% 76%, rgba(168,214,224,0.22) 0%, transparent 52%), ${BODY_COLORS[curBodyColor].bg}`;
     }
     if (overtoneEl && OVERTONES[curOvertone]) {
       overtoneEl.style.background = OVERTONES[curOvertone].css;
@@ -1101,7 +1101,7 @@
       const thickness = outerR - nucR;
       const rings = ringsGroup.querySelectorAll('circle');
       rings.forEach((c, i) => {
-        const r = nucR + (thickness * (i + 1)) / ringCount;
+        const r = outerR - (thickness * i) / ringCount;
         c.setAttribute('r', r.toFixed(1));
       });
 
@@ -1199,7 +1199,13 @@
       { rx: 24 * scaleMob, ry: 29 * scaleMob, lobes: [1.05, 0.88, 1.15, 0.92, 1.08, 0.90] },
       { rx: 35 * scaleMob, ry: 26 * scaleMob, lobes: [1.12, 0.94, 0.90, 1.14, 0.96, 1.05] }
     ];
-    const tints = ['#F7F7F5', '#EDE9E0', '#E6EEF2', '#F2EAF0', '#ECE8DE'];
+    const palettes = [
+      { core: '#FFFDF8', mid: '#EDEAE1', rim: '#8C9AA3', orient: 'rgba(148, 212, 224, 0.28)' },
+      { core: '#FFF9FA', mid: '#EFE2E6', rim: '#9C8A93', orient: 'rgba(232, 178, 200, 0.30)' },
+      { core: '#F8FBFC', mid: '#DCE6EC', rim: '#7C909C', orient: 'rgba(164, 184, 228, 0.28)' },
+      { core: '#FFFDF4', mid: '#EFE8D6', rim: '#998E76', orient: 'rgba(218, 198, 148, 0.26)' },
+      { core: '#FBF9FD', mid: '#E5E0EE', rim: '#87839C', orient: 'rgba(184, 162, 224, 0.30)' }
+    ];
 
     const marginX = Math.min(54, w * 0.1);
     const spanX = Math.max(80, w - marginX * 2);
@@ -1215,7 +1221,7 @@
         rx: s.rx,
         ry: s.ry,
         lobes: s.lobes,
-        tint: tints[i % tints.length]
+        palette: palettes[i % palettes.length]
       };
     });
 
@@ -1279,15 +1285,25 @@
         }
       }
 
-      // Draw organic baroque silhouette with specular highlight
+      // Ground contact shadow responsive to pearl elevation above floorY
+      const alt = Math.max(0, floorY - (p.y + rApprox * 0.85));
+      const shadowScale = Math.max(0.28, 1 - alt / 220);
+      ctx.save();
+      ctx.fillStyle = `rgba(14, 30, 38, ${(0.22 * shadowScale).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.ellipse(p.x + 2, floorY + 2, p.rx * 0.92 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Build organic multi-lobe silhouette path
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
 
       ctx.beginPath();
       const pts = p.lobes.length;
-      for (let k = 0; k <= pts * 8; k++) {
-        const theta = (k / (pts * 8)) * Math.PI * 2;
+      for (let k = 0; k <= pts * 10; k++) {
+        const theta = (k / (pts * 10)) * Math.PI * 2;
         const lobeIdx = (theta / (Math.PI * 2)) * pts;
         const i0 = Math.floor(lobeIdx) % pts;
         const i1 = (i0 + 1) % pts;
@@ -1300,23 +1316,45 @@
       }
       ctx.closePath();
 
-      const grad = ctx.createRadialGradient(-p.rx * 0.35, -p.ry * 0.35, 3, 0, 0, p.rx * 1.25);
-      grad.addColorStop(0, '#FFFFFF');
-      grad.addColorStop(0.42, p.tint);
-      grad.addColorStop(0.82, '#C8D0D6');
-      grad.addColorStop(1, '#8E9CA5');
-      ctx.fillStyle = grad;
-      ctx.shadowColor = 'rgba(16, 35, 44, 0.2)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 5;
+      // Clip interior & un-rotate light frame so studio softbox + orient always match world lighting
+      ctx.save();
+      ctx.clip();
+      ctx.rotate(-p.rot);
+
+      const pal = p.palette;
+      const bodyGrad = ctx.createRadialGradient(-p.rx * 0.36, -p.ry * 0.36, 2, 0, 0, rApprox * 1.25);
+      bodyGrad.addColorStop(0, '#FFFFFF');
+      bodyGrad.addColorStop(0.28, pal.core);
+      bodyGrad.addColorStop(0.62, pal.mid);
+      bodyGrad.addColorStop(0.88, pal.rim);
+      bodyGrad.addColorStop(1, '#BCC6CC');
+      ctx.fillStyle = bodyGrad;
+      ctx.fillRect(-rApprox * 1.4, -rApprox * 1.4, rApprox * 2.8, rApprox * 2.8);
+
+      // Subsurface iridescent orient crescent toward lower-right limb
+      const orientGrad = ctx.createRadialGradient(p.rx * 0.34, p.ry * 0.36, 2, p.rx * 0.2, p.ry * 0.2, rApprox * 1.05);
+      orientGrad.addColorStop(0, pal.orient);
+      orientGrad.addColorStop(0.6, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = orientGrad;
+      ctx.fillRect(-rApprox * 1.4, -rApprox * 1.4, rApprox * 2.8, rApprox * 2.8);
+
+      // Primary softbox reflection + secondary gleam in fixed world light space
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+      ctx.beginPath();
+      ctx.ellipse(-p.rx * 0.33, -p.ry * 0.33, p.rx * 0.22, p.ry * 0.13, -0.55, 0, Math.PI * 2);
       ctx.fill();
 
-      // Specular spot
-      ctx.shadowColor = 'transparent';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.fillStyle = 'rgba(255, 252, 244, 0.55)';
       ctx.beginPath();
-      ctx.ellipse(-p.rx * 0.32, -p.ry * 0.3, p.rx * 0.22, p.ry * 0.14, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(p.rx * 0.42, p.ry * 0.44, p.rx * 0.14, p.ry * 0.06, -0.6, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.restore();
+
+      // Subtle rim hairline definition
+      ctx.strokeStyle = 'rgba(120, 138, 148, 0.28)';
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
 
       ctx.restore();
     });

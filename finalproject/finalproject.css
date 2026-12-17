@@ -499,15 +499,18 @@ body {
 
 .fp-realistic-pearl {
   display: block;
+  position: relative;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.72) 12%, rgba(242, 246, 249, 0.15) 32%, transparent 55%),
-    radial-gradient(circle at 72% 76%, rgba(164, 212, 224, 0.42) 0%, rgba(201, 185, 222, 0.25) 34%, transparent 64%),
-    radial-gradient(circle at 50% 50%, #F9F9F6 0%, #ECECE6 46%, #CFD5D8 78%, #9EAAB0 100%);
+    radial-gradient(ellipse 22% 14% at 32% 25%, rgba(255, 255, 255, 0.99) 0%, rgba(255, 255, 255, 0.72) 48%, transparent 100%),
+    radial-gradient(circle at 26% 24%, rgba(255, 255, 255, 0.52) 0%, rgba(242, 246, 249, 0.08) 38%, transparent 56%),
+    radial-gradient(circle at 70% 72%, rgba(132, 206, 218, 0.42) 0%, rgba(226, 178, 204, 0.3) 34%, rgba(196, 176, 232, 0.16) 56%, transparent 72%),
+    radial-gradient(circle at 78% 82%, rgba(255, 252, 245, 0.38) 0%, transparent 28%),
+    radial-gradient(circle at 50% 50%, #FFFEFA 0%, #F4F2EA 42%, #D7DDE0 74%, #95A3AA 95%, #B9C8CE 100%);
   box-shadow:
-    inset -10px -14px 24px rgba(32, 52, 62, 0.25),
-    inset 6px 8px 16px rgba(255, 255, 255, 0.9),
-    0 18px 36px rgba(0, 0, 0, 0.42);
+    inset -12px -16px 26px rgba(18, 32, 40, 0.36),
+    inset 6px 8px 16px rgba(255, 255, 255, 0.94),
+    0 20px 42px rgba(0, 0, 0, 0.55);
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
 }
 
@@ -1426,9 +1429,11 @@ body {
 .fp-spec-round {
   border-radius: 50%;
   background:
-    radial-gradient(circle at 30% 26%, #FFFFFF 0%, rgba(255,255,255,0.6) 14%, transparent 45%),
-    radial-gradient(circle at 50% 50%, #F8F9FA 0%, #E3E9EC 52%, #ABB8BF 100%);
-  box-shadow: inset -6px -10px 18px rgba(24, 42, 51, 0.28), 0 8px 18px rgba(0,0,0,0.3);
+    radial-gradient(ellipse 20% 13% at 32% 24%, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.55) 55%, transparent 100%),
+    radial-gradient(circle at 68% 74%, rgba(154, 214, 226, 0.34) 0%, rgba(224, 188, 206, 0.24) 40%, transparent 68%),
+    radial-gradient(circle at 78% 82%, rgba(255, 252, 245, 0.35) 0%, transparent 25%),
+    radial-gradient(circle at 50% 50%, #FFFEFA 0%, #F2F3EE 46%, #CCD6DB 76%, #96A5AD 96%, #BCCAD0 100%);
+  box-shadow: inset -8px -12px 20px rgba(18, 34, 42, 0.34), inset 5px 6px 12px rgba(255,255,255,0.88), 0 12px 22px rgba(0,0,0,0.38);
 }
 
 .fp-spec-baroque {
@@ -1436,31 +1441,31 @@ body {
   height: 78px;
   border-radius: 44% 56% 62% 38% / 48% 42% 58% 52%;
   background:
-    radial-gradient(circle at 32% 28%, #FFFFFF 0%, rgba(255,255,255,0.65) 16%, transparent 45%),
-    radial-gradient(circle at 70% 72%, rgba(210, 186, 232, 0.45), transparent 55%),
-    radial-gradient(circle at 48% 48%, #F9F8FA 0%, #E5E7EE 55%, #B2B8C6 100%);
-  box-shadow: inset -8px -10px 18px rgba(34, 38, 60, 0.24), 0 8px 18px rgba(0,0,0,0.3);
+    radial-gradient(ellipse 22% 14% at 34% 26%, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.5) 55%, transparent 100%),
+    radial-gradient(circle at 68% 70%, rgba(196, 168, 228, 0.48) 0%, rgba(132, 204, 216, 0.28) 42%, transparent 68%),
+    radial-gradient(circle at 46% 46%, #FFFDFA 0%, #EEEAF3 46%, #C3C8D6 78%, #8F99AC 96%, #B4BCCE 100%);
+  box-shadow: inset -9px -12px 20px rgba(28, 32, 52, 0.34), inset 5px 6px 12px rgba(255,255,255,0.85), 0 12px 22px rgba(0,0,0,0.38);
 }
 
 .fp-spec-blemished {
   border-radius: 50%;
   background:
-    radial-gradient(circle at 38% 60%, rgba(120, 130, 135, 0.45) 0 4px, transparent 5px),
-    radial-gradient(circle at 64% 44%, rgba(110, 120, 126, 0.5) 0 5px, transparent 6px),
-    radial-gradient(circle at 54% 70%, rgba(125, 135, 140, 0.42) 0 3px, transparent 4px),
-    radial-gradient(circle at 30% 26%, #FFFFFF 0%, rgba(255,255,255,0.55) 14%, transparent 45%),
-    radial-gradient(circle at 50% 50%, #F7F7F5 0%, #DFE4E6 55%, #A7B3B8 100%);
-  box-shadow: inset -6px -10px 18px rgba(24, 42, 51, 0.25), 0 8px 18px rgba(0,0,0,0.3);
+    radial-gradient(circle at 38% 60%, rgba(62, 68, 72, 0.65) 0 2.5px, rgba(255, 255, 255, 0.42) 4px, transparent 5.5px),
+    radial-gradient(circle at 64% 44%, rgba(56, 62, 68, 0.72) 0 3px, rgba(255, 255, 255, 0.36) 5px, transparent 6.5px),
+    radial-gradient(circle at 54% 70%, rgba(68, 74, 78, 0.6) 0 2px, rgba(255, 255, 255, 0.35) 3.5px, transparent 5px),
+    radial-gradient(ellipse 18% 12% at 31% 25%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.45) 55%, transparent 100%),
+    radial-gradient(circle at 72% 76%, rgba(162, 208, 218, 0.28) 0%, transparent 56%),
+    radial-gradient(circle at 50% 50%, #FBF9F4 0%, #E7E6DF 50%, #BCC6CB 78%, #8F9DA3 100%);
+  box-shadow: inset -8px -12px 20px rgba(18, 34, 42, 0.34), inset 4px 6px 10px rgba(255,255,255,0.82), 0 12px 22px rgba(0,0,0,0.38);
 }
 
 .fp-spec-damaged {
-  border-radius: 49% 51% 48% 52%;
+  border-radius: 49% 51% 47% 53% / 50% 48% 52% 50%;
   overflow: hidden;
   background:
-    radial-gradient(circle at 72% 38%, #E0DAC9 0 12px, #857D6D 13px, transparent 15px),
-    radial-gradient(circle at 30% 26%, rgba(255,255,255,0.45) 0%, transparent 45%),
-    radial-gradient(circle at 50% 50%, #DDD9CB 0%, #B7B09E 60%, #7F796B 100%);
-  box-shadow: inset -8px -10px 18px rgba(30, 26, 20, 0.4), 0 8px 18px rgba(0,0,0,0.35);
+    radial-gradient(circle at 30% 26%, rgba(255, 252, 244, 0.42) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, #D9D3C3 0%, #B4AC97 56%, #7E7766 100%);
+  box-shadow: inset -10px -12px 20px rgba(28, 24, 18, 0.48), inset 3px 4px 8px rgba(242, 236, 222, 0.45), 0 12px 22px rgba(0,0,0,0.42);
 }
 
 .fp-spec-damaged svg {
@@ -1661,9 +1666,10 @@ body {
 .fp-size-pearl {
   border-radius: 50%;
   background:
-    radial-gradient(circle at 32% 28%, #FFFFFF 0%, rgba(255,255,255,0.65) 16%, transparent 48%),
-    radial-gradient(circle at 50% 50%, #FBFBF8 0%, #E7E6DF 55%, #B9B7AD 100%);
-  box-shadow: inset -6px -8px 16px rgba(60, 56, 48, 0.2), 0 12px 18px rgba(0, 0, 0, 0.12);
+    radial-gradient(ellipse 22% 14% at 32% 24%, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.6) 52%, transparent 100%),
+    radial-gradient(circle at 70% 74%, rgba(160, 214, 224, 0.36) 0%, rgba(226, 186, 204, 0.24) 40%, transparent 66%),
+    radial-gradient(circle at 50% 50%, #FFFEFA 0%, #F2EFE6 48%, #CECBBF 78%, #A29E91 96%, #C3BFB5 100%);
+  box-shadow: inset -8px -10px 18px rgba(48, 42, 34, 0.28), inset 4px 5px 10px rgba(255,255,255,0.88), 0 12px 22px rgba(0, 0, 0, 0.18);
   margin: 0 2px;
 }
 
@@ -1700,10 +1706,11 @@ body {
   height: 158px;
   transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   background:
-    radial-gradient(circle at 30% 26%, #FFFFFF 0%, rgba(255,255,255,0.72) 16%, transparent 45%),
-    radial-gradient(circle at 72% 76%, rgba(190, 212, 224, 0.38), transparent 55%),
-    radial-gradient(circle at 50% 50%, #FBFBFB 0%, #E7E9ED 55%, #B9BFC7 100%);
-  box-shadow: inset -10px -12px 22px rgba(45, 55, 65, 0.22), 0 18px 26px rgba(0, 0, 0, 0.12);
+    radial-gradient(ellipse 22% 14% at 32% 24%, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.62) 50%, transparent 100%),
+    radial-gradient(circle at 72% 76%, rgba(164, 214, 226, 0.4) 0%, rgba(226, 188, 212, 0.28) 38%, transparent 66%),
+    radial-gradient(circle at 78% 82%, rgba(255,252,246,0.34) 0%, transparent 25%),
+    radial-gradient(circle at 50% 50%, #FFFEFB 0%, #F0F1F2 48%, #C9CFD6 76%, #96A1AC 96%, #B9C3CC 100%);
+  box-shadow: inset -12px -15px 26px rgba(32, 42, 52, 0.3), inset 6px 8px 16px rgba(255,255,255,0.9), 0 20px 30px rgba(0, 0, 0, 0.18);
 }
 
 .fp-shape-pearl.shape-round   { width: 160px; height: 160px; border-radius: 50%; }
@@ -1773,16 +1780,18 @@ body {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 30% 26%, #FFFFFF 0%, rgba(255,255,255,0.72) 15%, transparent 45%),
-    radial-gradient(circle at 50% 50%, #FBF9F5 0%, #E7E3DC 58%, #B9B2A8 100%);
-  box-shadow: inset -10px -12px 22px rgba(60, 52, 42, 0.22), 0 12px 24px rgba(0, 0, 0, 0.12);
+    radial-gradient(ellipse 20% 13% at 32% 24%, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.6) 52%, transparent 100%),
+    radial-gradient(circle at 72% 76%, rgba(168, 212, 222, 0.34) 0%, rgba(226, 190, 204, 0.24) 38%, transparent 66%),
+    radial-gradient(circle at 50% 50%, #FFFEFA 0%, #F1EDE5 50%, #CCC5B9 78%, #9A9182 96%, #BEB7AA 100%);
+  box-shadow: inset -12px -15px 26px rgba(48, 40, 30, 0.28), inset 6px 8px 16px rgba(255,255,255,0.88), 0 18px 30px rgba(0, 0, 0, 0.18);
 }
 
 .fp-blemish-mark {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #CFC7BB, #7E7568);
-  border: 1px solid rgba(90, 82, 70, 0.45);
+  background: radial-gradient(circle at 38% 36%, #5B5246 0%, #8E8475 58%, #DDD5C8 100%);
+  box-shadow: inset 1.5px 2px 3px rgba(32, 26, 18, 0.6), 0 1px 2px rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(90, 82, 70, 0.32);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -1831,7 +1840,7 @@ body {
   border-radius: 50%;
   position: relative;
   transition: background 0.35s ease;
-  box-shadow: inset -12px -14px 24px rgba(24, 30, 36, 0.25), 0 18px 28px rgba(0, 0, 0, 0.14);
+  box-shadow: inset -14px -18px 28px rgba(18, 28, 34, 0.34), inset 6px 8px 16px rgba(255, 255, 255, 0.85), 0 20px 34px rgba(0, 0, 0, 0.2);
 }
 
 .fp-color-overtone-glow {
@@ -1898,7 +1907,14 @@ body {
 }
 
 .fp-grade-col { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-.fp-grade-pearl { width: 74px; height: 74px; border-radius: 50%; margin-bottom: 0.75rem; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.fp-grade-pearl {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  margin-bottom: 0.75rem;
+  box-shadow: inset -7px -10px 16px rgba(20, 34, 42, 0.3), inset 4px 5px 10px rgba(255,255,255,0.85), 0 10px 18px rgba(16, 35, 44, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
 
 .fp-grade-pedestal {
   width: 100%;

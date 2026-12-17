@@ -6,11 +6,13 @@
   'use strict';
 
   /* ------------------------------------------------------------------------
-     1. WEB AUDIO OCEAN WAVES SYNTHESIZER (No external audio dependency)
+     1. WEB AUDIO OCEAN WAVES SYNTHESIZER + ZERO-OVERLAP DUCKING
      ------------------------------------------------------------------------ */
   let audioCtx = null;
   let waveMasterGain = null;
   let isWavesPlaying = false;
+  let isWavesDucked = false;
+  let userGestureUnlocked = false;
 
   function initOceanAudio() {
     if (audioCtx) return;
@@ -70,30 +72,43 @@
   function updateAudioButtons() {
     document.querySelectorAll('[data-fp-audio-toggle]').forEach(btn => {
       btn.classList.toggle('is-playing', isWavesPlaying);
-      btn.innerHTML = isWavesPlaying
-        ? '<i class="fas fa-volume-up"></i> <span>Ocean Audio: On</span>'
-        : '<i class="fas fa-volume-mute"></i> <span>Ocean Audio: Off</span>';
+      if (!isWavesPlaying) {
+        btn.innerHTML = '<i class="fas fa-volume-mute"></i> <span>Ocean Audio: Off</span>';
+      } else if (isWavesDucked) {
+        btn.innerHTML = '<i class="fas fa-volume-down"></i> <span>Ocean Audio: Ducked</span>';
+      } else {
+        btn.innerHTML = '<i class="fas fa-volume-up"></i> <span>Ocean Audio: On</span>';
+      }
     });
+  }
+
+  function syncWaveGain() {
+    if (!waveMasterGain || !audioCtx) return;
+    const target = !isWavesPlaying ? 0.0 : (isWavesDucked ? 0.04 : 0.45);
+    waveMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    waveMasterGain.gain.linearRampToValueAtTime(target, audioCtx.currentTime + 0.45);
+  }
+
+  function duckOceanAudio(duck) {
+    if (isWavesDucked === duck) return;
+    isWavesDucked = duck;
+    syncWaveGain();
+    updateAudioButtons();
   }
 
   function setWavesAudio(play) {
     try {
       if (play) {
+        userGestureUnlocked = true;
         initOceanAudio();
         if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume();
         }
-        if (waveMasterGain && audioCtx) {
-          waveMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          waveMasterGain.gain.linearRampToValueAtTime(0.45, audioCtx.currentTime + 0.8);
-          isWavesPlaying = true;
-        }
+        isWavesPlaying = true;
+        syncWaveGain();
       } else {
-        if (waveMasterGain && audioCtx) {
-          waveMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          waveMasterGain.gain.linearRampToValueAtTime(0.0, audioCtx.currentTime + 0.4);
-        }
         isWavesPlaying = false;
+        syncWaveGain();
       }
     } catch (e) {
       isWavesPlaying = false;
@@ -121,16 +136,25 @@
     });
 
     const enterBtn = document.getElementById('fpEnterStoryBtn');
-    const flycamVid = document.getElementById('fpFlycamVideo');
     if (enterBtn) {
       enterBtn.addEventListener('click', () => {
+        userGestureUnlocked = true;
         hero.classList.add('entered');
-        if (flycamVid) {
-          flycamVid.play().catch(() => {});
-        }
         setWavesAudio(true);
+        scheduleStageUpdate();
       });
     }
+
+    // Unlock audio cleanly on any user interaction
+    const unlockOnce = () => {
+      userGestureUnlocked = true;
+      if (activeStageVideo && activeStageVideo.dataset.fpHasAudio === 'true' && !activeStageVideo.dataset.userMuted) {
+        activeStageVideo.muted = false;
+        duckOceanAudio(true);
+      }
+    };
+    window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    window.addEventListener('keydown', unlockOnce, { passive: true });
 
     // Also allow clicking floating pearl trigger to scroll cleanly into Chapter I
     const pearlTrigger = document.getElementById('fpPearlTrigger');
@@ -143,38 +167,273 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. SCROLL OBSERVERS (BUBBLES, OYSTER STATS, CHAPTER NAV, BAROQUE PEARLS)
+     3. SINGLE-ACTIVE CENTER-STAGE COORDINATOR & SCROLL CHOREOGRAPHY
      ------------------------------------------------------------------------ */
-  function setupScrollObservers() {
+  let activeStageVideo = null;
+  let manualStageVideo = null;
+  let stageRafPending = false;
+  let carouselAutoTimer = null;
+  let carouselUserPaused = false;
+  let classificationUserLocked = false;
+  let baroqueInView = false;
+
+  function getVideoStageCard(video) {
+    return video.closest('.fp-step-media, .fp-perspective-center-video, .fp-chapter-banner, .fp-hero-stage');
+  }
+
+  function safePlayVideo(video) {
+    if (!video) return;
+    const wantsAudio = video.dataset.fpHasAudio === 'true' && video.dataset.userMuted !== 'true';
+    video.muted = !(wantsAudio && userGestureUnlocked);
+
+    const p = video.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        // Fallback to muted autoplay if browser blocks unmuted playback prior to gesture
+        video.muted = true;
+        duckOceanAudio(false);
+        video.play().catch(() => {});
+      });
+    }
+
+    if (!video.muted && wantsAudio) {
+      duckOceanAudio(true);
+    } else {
+      duckOceanAudio(false);
+    }
+  }
+
+  function setStageActiveVideo(nextVideo) {
+    const allVideos = Array.from(document.querySelectorAll('video[data-fp-stage-video]'));
+
+    if (activeStageVideo === nextVideo && nextVideo && !nextVideo.paused) {
+      return;
+    }
+
+    allVideos.forEach(v => {
+      const card = getVideoStageCard(v);
+      const stepRow = v.closest('.fp-mindmap-step');
+      if (v === nextVideo) {
+        if (card) {
+          card.classList.add('is-stage-active');
+          card.classList.remove('is-stage-paused');
+        }
+        if (stepRow) {
+          stepRow.classList.add('is-stage-focused');
+          stepRow.classList.remove('is-stage-dimmed');
+        }
+      } else {
+        if (!v.paused) {
+          v.dataset.fpProgrammaticPause = 'true';
+          v.pause();
+        }
+        if (card) {
+          card.classList.remove('is-stage-active');
+          card.classList.add('is-stage-paused');
+        }
+        if (stepRow) {
+          stepRow.classList.remove('is-stage-focused');
+          stepRow.classList.add('is-stage-dimmed');
+        }
+      }
+    });
+
+    activeStageVideo = nextVideo || null;
+
+    if (activeStageVideo) {
+      if (activeStageVideo.dataset.userPaused !== 'true') {
+        safePlayVideo(activeStageVideo);
+      }
+    } else {
+      duckOceanAudio(false);
+    }
+  }
+
+  function updateScrollProgressBar() {
+    const fill = document.getElementById('fpScrollProgressFill');
+    if (!fill) return;
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+    fill.style.width = `${pct.toFixed(1)}%`;
+  }
+
+  function animateStatNumber(el, targetVal) {
+    if (!el || el.dataset.animDone === 'true') return;
+    el.dataset.animDone = 'true';
+    const start = performance.now();
+    const duration = 900;
+    function tick(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = `${Math.round(targetVal * eased)}%`;
+      if (t < 1) requestAnimationFrame(tick);
+      else el.textContent = `${targetVal}%`;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function startCarouselAutoPlay() {
+    if (carouselUserPaused || carouselAutoTimer) return;
+    carouselAutoTimer = setInterval(() => {
+      if (!carouselUserPaused) {
+        window.stepFactorCarousel(1, true);
+      }
+    }, 3800);
+  }
+
+  function stopCarouselAutoPlay() {
+    if (carouselAutoTimer) {
+      clearInterval(carouselAutoTimer);
+      carouselAutoTimer = null;
+    }
+  }
+
+  function updateScrollStage() {
+    stageRafPending = false;
+    updateScrollProgressBar();
+
+    const vh = window.innerHeight || 800;
+    const bandTop = vh * 0.14;
+    const bandBot = vh * 0.86;
+    const idealCenter = vh * 0.48;
+
+    // 1. Evaluate all playable stage videos — strictly ONE wins
+    const videos = Array.from(document.querySelectorAll('video[data-fp-stage-video]'));
+    let bestVideo = null;
+    let bestScore = -Infinity;
+
+    // Respect manual play override while that video remains reasonably in viewport
+    if (manualStageVideo) {
+      const r = manualStageVideo.getBoundingClientRect();
+      const visH = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+      if (visH >= Math.min(r.height * 0.25, 90)) {
+        bestVideo = manualStageVideo;
+      } else {
+        manualStageVideo = null;
+      }
+    }
+
+    if (!bestVideo) {
+      videos.forEach(v => {
+        const hero = document.getElementById('fpHeroStage');
+        if (v.id === 'fpFlycamVideo' && hero && !hero.classList.contains('entered')) {
+          return;
+        }
+        const rect = v.getBoundingClientRect();
+        if (rect.height <= 0 || rect.bottom < bandTop || rect.top > bandBot) {
+          // Reset userPaused once scrolled fully out of center band so re-entering replays
+          if (rect.bottom < 0 || rect.top > vh) {
+            delete v.dataset.userPaused;
+          }
+          return;
+        }
+        const overlapH = Math.max(0, Math.min(rect.bottom, bandBot) - Math.max(rect.top, bandTop));
+        const minReq = Math.min(rect.height * 0.35, 130);
+        if (overlapH < minReq) return;
+
+        const vCenter = (rect.top + rect.bottom) * 0.5;
+        const dist = Math.abs(vCenter - idealCenter);
+        const roleBonus = v.dataset.fpStageVideo === 'feature' ? 90 : 0;
+        const score = overlapH + roleBonus - dist * 0.85;
+        if (score > bestScore) {
+          bestScore = score;
+          bestVideo = v;
+        }
+      });
+    }
+
+    setStageActiveVideo(bestVideo);
+
+    // 2. Non-video animated elements: auto-play in center, pause when scrolled away
     const larvaHeader = document.getElementById('fpLarvaHeader');
-    const statCards = document.querySelectorAll('.fp-oyster-stat-card');
+    if (larvaHeader) {
+      const r = larvaHeader.getBoundingClientRect();
+      const active = r.bottom > bandTop && r.top < bandBot;
+      larvaHeader.classList.toggle('bubbles-active', active);
+    }
+
+    document.querySelectorAll('.fp-oyster-stat-card').forEach((card, idx) => {
+      const r = card.getBoundingClientRect();
+      const inCenter = r.bottom > vh * 0.12 && r.top < vh * 0.88;
+      const numEl = card.querySelector('.fp-stat-big-num');
+      const target = idx === 0 ? 30 : 3;
+      if (inCenter) {
+        card.classList.add('is-open');
+        animateStatNumber(numEl, target);
+      } else if (r.bottom < 0 || r.top > vh) {
+        card.classList.remove('is-open');
+        if (numEl) delete numEl.dataset.animDone;
+      }
+    });
+
+    const carouselStage = document.querySelector('.fp-carousel-stage');
+    if (carouselStage) {
+      const r = carouselStage.getBoundingClientRect();
+      const inCenter = r.bottom > vh * 0.18 && r.top < vh * 0.82;
+      if (inCenter) startCarouselAutoPlay();
+      else stopCarouselAutoPlay();
+    }
+
+    const classBox = document.getElementById('fpClassificationBox');
+    if (classBox && !classificationUserLocked) {
+      const r = classBox.getBoundingClientRect();
+      const inCenter = r.top < vh * 0.68 && r.bottom > vh * 0.25;
+      if (inCenter && !classBox.classList.contains('is-open')) {
+        classBox.classList.add('is-open');
+        const btn = document.getElementById('fpClassificationToggleBtn');
+        if (btn) btn.textContent = 'Close Oyster Shell';
+      }
+    }
+
+    const playground = document.getElementById('fpBaroquePlayground');
+    if (playground) {
+      const r = playground.getBoundingClientRect();
+      const visible = r.bottom > 40 && r.top < vh - 40;
+      if (visible) {
+        baroqueInView = true;
+        if (!baroqueDropped) {
+          baroqueDropped = true;
+          dropBaroquePearls();
+        } else if (!baroqueAnimId && baroquePearls.length) {
+          runBaroquePhysics();
+        }
+      } else {
+        baroqueInView = false;
+        if (baroqueAnimId) {
+          cancelAnimationFrame(baroqueAnimId);
+          baroqueAnimId = null;
+        }
+      }
+    }
+  }
+
+  function scheduleStageUpdate() {
+    if (!stageRafPending) {
+      stageRafPending = true;
+      requestAnimationFrame(updateScrollStage);
+    }
+  }
+
+  function setupScrollObservers() {
     const chapterLinks = document.querySelectorAll('.fp-chap-link');
     const sections = ['intro', 'chapter-1', 'chapter-2', 'chapter-3', 'chapter-4', 'conclusion']
       .map(id => document.getElementById(id))
       .filter(Boolean);
 
+    // Tag all major editorial blocks with luxury scroll-reveal
+    document.querySelectorAll('.fp-split-block, .fp-quote-overlap-card, .fp-oyster-stat-card, .fp-carousel-stage, .fp-oyster-reveal-box, .fp-sorting-game, .fp-pearl-lab-shell, .fp-grading-box, .fp-drilling-card, .fp-baroque-playground, .fp-3col-perspectives, .fp-mindset-shift-card, .fp-dyk-circles-grid').forEach(el => {
+      el.classList.add('fp-reveal');
+    });
+
     if ('IntersectionObserver' in window) {
-      const obs = new IntersectionObserver((entries) => {
+      const revealObs = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
-            if (entry.target === larvaHeader) {
-              larvaHeader.classList.add('bubbles-active');
-            }
-            if (entry.target.classList.contains('fp-oyster-stat-card')) {
-              entry.target.classList.add('is-open');
-            }
-            if (entry.target.id === 'fpBaroquePlayground' && !baroqueDropped) {
-              baroqueDropped = true;
-              dropBaroquePearls();
-            }
+            entry.target.classList.add('is-inview');
           }
         });
-      }, { threshold: 0.25 });
-
-      if (larvaHeader) obs.observe(larvaHeader);
-      statCards.forEach(card => obs.observe(card));
-      const playground = document.getElementById('fpBaroquePlayground');
-      if (playground) obs.observe(playground);
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.fp-reveal').forEach(el => revealObs.observe(el));
 
       const navObs = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -187,8 +446,52 @@
       }, { rootMargin: '-30% 0px -55% 0px' });
       sections.forEach(s => navObs.observe(s));
     } else {
-      statCards.forEach(card => card.classList.add('is-open'));
+      document.querySelectorAll('.fp-reveal').forEach(el => el.classList.add('is-inview'));
     }
+
+    // Bind manual video play/pause/volume listeners so manual interaction never clashes
+    document.querySelectorAll('video[data-fp-stage-video]').forEach(v => {
+      v.addEventListener('play', () => {
+        if (activeStageVideo !== v) {
+          manualStageVideo = v;
+          setStageActiveVideo(v);
+        }
+      });
+      v.addEventListener('pause', () => {
+        if (v.dataset.fpProgrammaticPause === 'true') {
+          delete v.dataset.fpProgrammaticPause;
+          return;
+        }
+        v.dataset.userPaused = 'true';
+        if (activeStageVideo === v) {
+          duckOceanAudio(false);
+        }
+      });
+      v.addEventListener('volumechange', () => {
+        if (v === activeStageVideo && v.dataset.fpHasAudio === 'true') {
+          if (v.muted) {
+            v.dataset.userMuted = 'true';
+            duckOceanAudio(false);
+          } else {
+            delete v.dataset.userMuted;
+            duckOceanAudio(true);
+          }
+        }
+      });
+    });
+
+    // Pause carousel auto-advance when user interacts with it
+    const carouselStage = document.querySelector('.fp-carousel-stage');
+    if (carouselStage) {
+      carouselStage.addEventListener('mouseenter', stopCarouselAutoPlay);
+      carouselStage.addEventListener('mouseleave', () => {
+        if (!carouselUserPaused) scheduleStageUpdate();
+      });
+    }
+
+    window.addEventListener('scroll', scheduleStageUpdate, { passive: true });
+    window.addEventListener('resize', scheduleStageUpdate, { passive: true });
+    scheduleStageUpdate();
   }
 
   /* ------------------------------------------------------------------------
@@ -246,12 +549,18 @@
     if (descEl) descEl.textContent = FACTORS[currentFactorIdx].desc;
   }
 
-  window.stepFactorCarousel = function (delta) {
+  window.stepFactorCarousel = function (delta, fromAuto) {
     currentFactorIdx = (currentFactorIdx + delta + FACTORS.length) % FACTORS.length;
     renderFactorCarousel();
+    if (!fromAuto && carouselAutoTimer) {
+      stopCarouselAutoPlay();
+      startCarouselAutoPlay();
+    }
   };
 
   window.selectFactorCard = function (idx) {
+    carouselUserPaused = true;
+    stopCarouselAutoPlay();
     currentFactorIdx = idx;
     renderFactorCarousel();
   };
@@ -260,6 +569,7 @@
      5. CHAPTER II: OYSTER SHELL REVEAL + SORTING GAME
      ------------------------------------------------------------------------ */
   window.toggleClassificationOyster = function () {
+    classificationUserLocked = true;
     const box = document.getElementById('fpClassificationBox');
     const btn = document.getElementById('fpClassificationToggleBtn');
     if (!box || !btn) return;
@@ -786,6 +1096,7 @@
       };
     });
 
+    baroqueInView = true;
     if (!baroqueAnimId) {
       runBaroquePhysics();
     }
@@ -887,7 +1198,11 @@
       ctx.restore();
     });
 
-    baroqueAnimId = requestAnimationFrame(runBaroquePhysics);
+    if (baroqueInView) {
+      baroqueAnimId = requestAnimationFrame(runBaroquePhysics);
+    } else {
+      baroqueAnimId = null;
+    }
   }
 
   function setupBaroquePointerInteraction() {

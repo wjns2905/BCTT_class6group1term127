@@ -55,6 +55,10 @@
   <meta property="og:image" content="../assets/images/finalproject/company_halong_bay.jpg">
 </head>
 <body data-category="trending">
+  <!-- Top Luxury Scroll Progress Track -->
+  <div class="fp-scroll-progress-track" aria-hidden="true">
+    <div class="fp-scroll-progress-fill" id="fpScrollProgressFill"></div>
+  </div>
   <!-- Reading Progress Bar -->
   <div class="reading-progress-bar" id="readingProgressBar"></div>
 
@@ -138,7 +142,7 @@
       <div class="fp-nacre-layer" aria-hidden="true"></div>
 
       <div class="fp-flycam-bg">
-        <video id="fpFlycamVideo" muted loop playsinline preload="metadata" poster="../assets/images/finalproject/company_halong_bay.jpg">
+        <video id="fpFlycamVideo" data-fp-stage-video="ambient" muted loop playsinline preload="metadata" poster="../assets/images/finalproject/company_halong_bay.jpg">
           <source src="../assets/videos/finalproject/intro_flycam.mp4" type="video/mp4">
         </video>
         <div class="fp-flycam-scrim"></div>
@@ -205,7 +209,7 @@
           </div>
         </div>
 
-        <div class="fp-nutgraf-card">
+        <div class="fp-nutgraf-card fp-reveal">
           <div>
             <span style="display:inline-block; font-size:0.75rem; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:#2A5769; margin-bottom:0.75rem;">Prologue &bull; Ha Long Bay</span>
             <p class="fp-prose" style="font-size:1.15rem; font-weight:500; margin-bottom:0;">
@@ -238,7 +242,7 @@
          ==================================================================== -->
     <div id="chapter-1">
       <header class="fp-chapter-banner">
-        <video class="fp-chapter-banner-media" autoplay muted loop playsinline preload="metadata" poster="../assets/images/finalproject/backup_sea.jpg">
+        <video class="fp-chapter-banner-media" data-fp-stage-video="ambient" muted loop playsinline preload="metadata" poster="../assets/images/finalproject/backup_sea.jpg">
           <source src="../assets/videos/finalproject/bay_water.mp4" type="video/mp4">
         </video>
         <div class="fp-chapter-banner-scrim"></div>
@@ -295,10 +299,11 @@
           <div class="fp-mindmap-spine" aria-hidden="true"></div>
 
           <!-- 01 -->
-          <div class="fp-mindmap-step is-even">
+          <div class="fp-mindmap-step is-even fp-reveal">
             <div class="fp-step-node">01</div>
             <div class="fp-step-media">
-              <video controls playsinline preload="metadata" poster="../assets/images/finalproject/factor_biological.jpg">
+              <span class="fp-stage-badge"><span class="fp-eq-bars"><span></span><span></span><span></span></span> Playing</span>
+              <video controls playsinline loop preload="metadata" data-fp-stage-video="feature" data-fp-has-audio="true" poster="../assets/images/finalproject/factor_biological.jpg">
                 <source src="../assets/videos/finalproject/step1_hatchery.mp4" type="video/mp4">
               </video>
               <div class="fp-step-audio-note">
@@ -316,7 +321,7 @@
           </div>
 
           <!-- 02 -->
-          <div class="fp-mindmap-step is-odd">
+          <div class="fp-mindmap-step is-odd fp-reveal">
             <div class="fp-step-node">02</div>
             <div class="fp-step-text">
               <span class="fp-step-num-tag">Process 02</span>
@@ -326,7 +331,8 @@
               </p>
             </div>
             <div class="fp-step-media">
-              <video controls playsinline preload="metadata" poster="../assets/images/finalproject/oyster_cleaning.jpg">
+              <span class="fp-stage-badge"><span class="fp-eq-bars"><span></span><span></span><span></span></span> Playing</span>
+              <video controls playsinline loop preload="metadata" data-fp-stage-video="feature" data-fp-has-audio="true" poster="../assets/images/finalproject/oyster_cleaning.jpg">
                 <source src="../assets/videos/finalproject/step2_sorting.mp4" type="video/mp4">
               </video>
               <div class="fp-step-audio-note">
@@ -337,10 +343,11 @@
           </div>
 
           <!-- 03 -->
-          <div class="fp-mindmap-step is-even">
+          <div class="fp-mindmap-step is-even fp-reveal">
             <div class="fp-step-node">03</div>
             <div class="fp-step-media">
-              <video controls playsinline preload="metadata" poster="../assets/images/finalproject/factor_nucleation.jpg">
+              <span class="fp-stage-badge"><span class="fp-eq-bars"><span></span><span></span><span></span></span> Playing</span>
+              <video controls playsinline muted loop preload="metadata" data-fp-stage-video="feature" poster="../assets/images/finalproject/factor_nucleation.jpg">
                 <source src="../assets/videos/finalproject/step3_nucleation.mp4" type="video/mp4">
               </video>
               <div class="fp-step-audio-note">
@@ -358,7 +365,7 @@
           </div>
 
           <!-- 04 -->
-          <div class="fp-mindmap-step is-odd">
+          <div class="fp-mindmap-step is-odd fp-reveal">
             <div class="fp-step-node">04</div>
             <div class="fp-step-text">
               <span class="fp-step-num-tag">Process 04</span>
@@ -368,7 +375,8 @@
               </p>
             </div>
             <div class="fp-step-media">
-              <video controls playsinline preload="metadata" poster="../assets/images/finalproject/factor_water.jpg">
+              <span class="fp-stage-badge"><span class="fp-eq-bars"><span></span><span></span><span></span></span> Playing</span>
+              <video controls playsinline muted loop preload="metadata" data-fp-stage-video="feature" poster="../assets/images/finalproject/factor_water.jpg">
                 <source src="../assets/videos/finalproject/step4_cultivation.mp4" type="video/mp4">
               </video>
               <div class="fp-step-audio-note">
@@ -379,10 +387,11 @@
           </div>
 
           <!-- 05 -->
-          <div class="fp-mindmap-step is-even">
+          <div class="fp-mindmap-step is-even fp-reveal">
             <div class="fp-step-node">05</div>
             <div class="fp-step-media">
-              <video controls playsinline preload="metadata" poster="../assets/images/finalproject/factor_postcare.jpg">
+              <span class="fp-stage-badge"><span class="fp-eq-bars"><span></span><span></span><span></span></span> Playing</span>
+              <video controls playsinline muted loop preload="metadata" data-fp-stage-video="feature" poster="../assets/images/finalproject/factor_postcare.jpg">
                 <source src="../assets/videos/finalproject/step5_harvesting.mp4" type="video/mp4">
               </video>
               <div class="fp-step-audio-note">
@@ -1160,7 +1169,8 @@
               </div>
 
               <div class="fp-perspective-center-video">
-                <video controls playsinline preload="metadata" poster="../assets/images/finalproject/showroom_bg.jpg">
+                <span class="fp-stage-badge"><span class="fp-eq-bars"><span></span><span></span><span></span></span> Interview Playing</span>
+                <video controls playsinline preload="metadata" data-fp-stage-video="feature" data-fp-has-audio="true" poster="../assets/images/finalproject/showroom_bg.jpg">
                   <source src="../assets/videos/finalproject/ms_huong_interview.mp4" type="video/mp4">
                 </video>
                 <div style="padding:0.95rem 1.15rem; color:#E7F2F7; font-size:0.84rem;">

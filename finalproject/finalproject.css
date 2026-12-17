@@ -61,11 +61,86 @@ body {
   transition: width 0.08s linear;
 }
 
+/* ==========================================================================
+   TOP BRAND MASTHEAD WITH SOCIAL CIRCLES & SOUND TOGGLE
+   ========================================================================== */
+.fp-masthead-bar {
+  position: relative;
+  z-index: 95;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E5ECF1;
+  padding: 0.35rem 1.5rem;
+}
+
+.fp-masthead-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+
+.fp-masthead-logo {
+  grid-column: 2;
+  justify-self: center;
+  display: block;
+  text-decoration: none;
+  line-height: 0;
+  transition: transform 0.25s ease;
+}
+
+.fp-masthead-logo:hover {
+  transform: scale(1.015);
+}
+
+.fp-masthead-logo img {
+  max-width: 440px;
+  width: 100%;
+  height: auto;
+  max-height: 98px;
+  object-fit: contain;
+  display: block;
+}
+
+.fp-masthead-socials {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fp-social-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #8B8E94;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.fp-social-circle:hover {
+  background: var(--fp-marine-900);
+  color: #FFFFFF;
+  transform: translateY(-1px) scale(1.06);
+}
+
 .fp-top-sound-wrap {
   position: fixed;
-  top: 18px;
+  top: 124px;
   right: 20px;
   z-index: 110;
+  transition: top 0.3s ease;
+}
+
+.fp-top-sound-wrap.is-scrolled-past-masthead {
+  top: 18px;
 }
 
 .fp-sound-pill {
@@ -100,7 +175,7 @@ body {
    ========================================================================== */
 .fp-hero-stage {
   position: relative;
-  min-height: 100dvh;
+  min-height: calc(100dvh - 108px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2191,8 +2266,34 @@ body {
   }
 }
 
+@media (max-width: 768px) {
+  .fp-masthead-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .fp-masthead-logo img {
+    max-width: 280px;
+    max-height: 70px;
+  }
+
+  .fp-social-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
+  }
+
+  .fp-hero-stage {
+    min-height: calc(100dvh - 118px);
+  }
+}
+
 @media (max-width: 600px) {
-  .fp-top-sound-wrap {
+  .fp-top-sound-wrap,
+  .fp-top-sound-wrap.is-scrolled-past-masthead {
     top: auto;
     bottom: 14px;
     right: 14px;

@@ -48,8 +48,22 @@
   <!-- Main Bay Ambient Soundtrack (Extracted from bay_water.mp4) -->
   <audio id="fpMainSoundtrack" loop preload="auto" src="../assets/videos/finalproject/bay_soundtrack.mp3"></audio>
 
+  <!-- Centered Brand Masthead + Right Circular Social Icons (Matching Reference) -->
+  <header class="fp-masthead-bar" id="fpTopMasthead">
+    <div class="fp-masthead-inner">
+      <a href="../index.html" class="fp-masthead-logo" aria-label="HEARTICLES. - Where News Begins with a Heartbeat">
+        <img src="../assets/images/logo/brand_logo_updated.png" alt="HEARTICLES. - Where News Begins with a Heartbeat">
+      </a>
+      <div class="fp-masthead-socials" aria-label="HEARTICLES Social Media">
+        <a href="https://www.facebook.com/people/Hearticles/61595901793120/" target="_blank" rel="noopener noreferrer" class="fp-social-circle" aria-label="Facebook" title="Facebook - HEARTICLES"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://x.com/hearticles_news" target="_blank" rel="noopener noreferrer" class="fp-social-circle" aria-label="X (Twitter)" title="X - @hearticles_news"><i class="fab fa-x-twitter"></i></a>
+        <a href="https://www.instagram.com/hearticles.news/" target="_blank" rel="noopener noreferrer" class="fp-social-circle" aria-label="Instagram" title="Instagram - @hearticles.news"><i class="fab fa-instagram"></i></a>
+      </div>
+    </div>
+  </header>
+
   <!-- Minimal Top-Right Sound Toggle (Allows reader to mute/unmute anytime) -->
-  <div class="fp-top-sound-wrap">
+  <div class="fp-top-sound-wrap" id="fpTopSoundWrap">
     <button type="button" class="fp-sound-pill" id="fpSoundToggleBtn" onclick="toggleMainSoundtrack()" aria-label="Toggle Ha Long Bay soundtrack">
       <i class="fas fa-volume-up"></i>
       <span>Sound: Off</span>

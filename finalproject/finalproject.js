@@ -277,6 +277,10 @@
   }
 
   function updateScrollProgressBar() {
+    const soundWrap = document.getElementById('fpTopSoundWrap');
+    if (soundWrap) {
+      soundWrap.classList.toggle('is-scrolled-past-masthead', window.scrollY > 96);
+    }
     const fill = document.getElementById('fpScrollProgressFill');
     if (!fill) return;
     const docH = document.documentElement.scrollHeight - window.innerHeight;

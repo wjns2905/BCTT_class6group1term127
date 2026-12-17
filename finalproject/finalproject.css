@@ -394,21 +394,18 @@
 /* Nut Graf Split Card */
 .fp-nutgraf-card {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 2rem;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 2.5rem;
   align-items: center;
-  background: #FFFFFF;
-  border: 1px solid var(--fp-border);
-  border-radius: 18px;
-  padding: 2rem;
-  box-shadow: 0 14px 40px rgba(16, 35, 44, 0.06);
+  background: transparent;
+  padding: 0.5rem 0;
 }
 
 .fp-nutgraf-media {
-  border-radius: 12px;
   overflow: hidden;
   aspect-ratio: 4 / 3;
-  background: var(--fp-ice-blue);
+  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 68%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 68%, transparent 100%);
 }
 
 .fp-nutgraf-media img {
@@ -551,28 +548,25 @@
 }
 
 .fp-photo-frame {
-  border-radius: 16px;
   overflow: hidden;
-  border: 1px solid var(--fp-border);
-  background: #FFFFFF;
-  box-shadow: 0 12px 32px rgba(16, 35, 44, 0.08);
+  background: transparent;
+  -webkit-mask-image: radial-gradient(ellipse 94% 92% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 94% 92% at 50% 50%, #000 70%, transparent 100%);
 }
 
 .fp-photo-frame img {
   width: 100%;
   height: 100%;
-  max-height: 400px;
+  max-height: 420px;
   object-fit: cover;
   display: block;
 }
 
 .fp-photo-caption {
-  padding: 0.75rem 1rem;
+  padding: 0.65rem 0.25rem 0 0.25rem;
   font-size: 0.82rem;
   color: var(--fp-ink-muted);
   font-style: italic;
-  background: #FFFFFF;
-  border-top: 1px solid var(--fp-border);
 }
 
 /* ==========================================================================
@@ -694,104 +688,41 @@
 }
 
 .fp-step-media {
-  background: #D6E4EC;
-  padding: 0.65rem;
-  border-radius: 18px;
-  border: 1.5px solid #BBD0DC;
-  box-shadow: 0 10px 26px rgba(16, 35, 44, 0.1);
+  background: transparent;
+  padding: 0;
+  border: none;
   position: relative;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease, border-color 0.45s ease, opacity 0.45s ease;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, filter 0.55s ease;
 }
 
 .fp-step-media.is-stage-paused {
-  opacity: 0.72;
-  transform: scale(0.98);
+  opacity: 0.55;
+  transform: scale(0.96);
+  filter: saturate(0.82);
 }
 
 .fp-step-media.is-stage-active {
   opacity: 1;
-  transform: scale(1.02);
-  border-color: #2A6E85;
-  box-shadow: 0 22px 48px rgba(16, 35, 44, 0.22), 0 0 0 4px rgba(143, 211, 232, 0.32);
-}
-
-.fp-stage-badge {
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.28rem 0.7rem;
-  border-radius: 999px;
-  background: rgba(11, 25, 32, 0.78);
-  backdrop-filter: blur(8px);
-  color: #E6F4F8;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  pointer-events: none;
-}
-
-.is-stage-active > .fp-stage-badge {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.fp-eq-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 10px;
-}
-
-.fp-eq-bars span {
-  width: 2px;
-  background: #8FD3E8;
-  border-radius: 1px;
-  animation: fpEqBounce 0.85s ease-in-out infinite alternate;
-}
-
-.fp-eq-bars span:nth-child(2) { animation-delay: 0.2s; }
-.fp-eq-bars span:nth-child(3) { animation-delay: 0.45s; }
-
-@keyframes fpEqBounce {
-  from { height: 3px; }
-  to   { height: 10px; }
+  transform: scale(1.03);
+  filter: saturate(1.04);
 }
 
 .fp-step-media video {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: 12px;
   display: block;
-  background: #0B1920;
-}
-
-.fp-step-audio-note {
-  margin-top: 0.45rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: #2A5769;
-  padding: 0 0.25rem;
+  background: transparent;
+  border-radius: 18px;
+  -webkit-mask-image: radial-gradient(ellipse 95% 93% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 95% 93% at 50% 50%, #000 72%, transparent 100%);
 }
 
 .fp-step-text {
-  background: #FFFFFF;
-  border: 1px solid var(--fp-border);
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: 0 8px 24px rgba(16, 35, 44, 0.05);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0.5rem 0.75rem;
 }
 
 .fp-mindmap-step.is-even .fp-step-media { grid-column: 1; grid-row: 1; }
@@ -823,34 +754,35 @@
 .fp-quote-overlap-card {
   position: relative;
   max-width: 980px;
-  margin: 1.5rem auto;
+  margin: 2.5rem auto 1rem auto;
   display: grid;
-  grid-template-columns: 300px 1fr;
-  align-items: center;
-  background: linear-gradient(135deg, #16303B 0%, #1F4150 100%);
+  grid-template-columns: 290px 1fr;
+  align-items: end;
+  background: linear-gradient(135deg, rgba(22, 48, 59, 0.96) 0%, rgba(33, 66, 80, 0.94) 100%);
   color: #FFFFFF;
-  border-radius: 20px;
-  padding: 2rem 2.25rem;
+  border-radius: 22px;
+  padding: 2rem 2.5rem 2rem 1.5rem;
   gap: 2rem;
-  box-shadow: 0 18px 44px rgba(16, 35, 44, 0.18);
 }
 
 .fp-quote-portrait-wrap {
   position: relative;
-  border-radius: 16px;
-  overflow: hidden;
-  aspect-ratio: 4 / 4.2;
-  border: 3px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
-  background: #0F2027;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  margin-top: -54px;
+  margin-bottom: -2rem;
+  align-self: end;
 }
 
 .fp-quote-portrait-wrap img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  max-height: 360px;
+  object-fit: contain;
+  object-position: center bottom;
   display: block;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.35));
 }
 
 .fp-quote-mark-pill {
@@ -1916,63 +1848,64 @@
 }
 
 .fp-perspective-side {
-  background: #FFFFFF;
-  border: 1px solid var(--fp-border);
-  border-radius: 16px;
-  overflow: hidden;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 10px 26px rgba(16, 35, 44, 0.06);
 }
 
 .fp-perspective-side img {
   width: 100%;
-  height: 250px;
+  height: 260px;
   object-fit: cover;
   display: block;
+  border-radius: 16px;
+  -webkit-mask-image: radial-gradient(ellipse 95% 93% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 95% 93% at 50% 50%, #000 72%, transparent 100%);
 }
 
 .fp-perspective-center-video {
-  background: #0D1C23;
-  border-radius: 18px;
+  background: transparent;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border: 1.5px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 16px 38px rgba(11, 25, 32, 0.22);
+  border: none;
+  box-shadow: none;
   position: relative;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease, border-color 0.45s ease, opacity 0.45s ease;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
 }
 
 .fp-perspective-center-video.is-stage-paused {
-  opacity: 0.76;
-  transform: scale(0.98);
+  opacity: 0.65;
+  transform: scale(0.97);
 }
 
 .fp-perspective-center-video.is-stage-active {
   opacity: 1;
   transform: scale(1.02);
-  border-color: #8FD3E8;
-  box-shadow: 0 24px 54px rgba(11, 25, 32, 0.34), 0 0 0 4px rgba(143, 211, 232, 0.25);
 }
 
 .fp-perspective-center-video video {
   width: 100%;
   flex: 1;
-  min-height: 260px;
+  min-height: 270px;
   object-fit: cover;
-  background: #000;
+  background: transparent;
+  border-radius: 18px;
+  -webkit-mask-image: radial-gradient(ellipse 95% 93% at 50% 50%, #000 74%, transparent 100%);
+  mask-image: radial-gradient(ellipse 95% 93% at 50% 50%, #000 74%, transparent 100%);
 }
 
 .fp-mindset-shift-card {
-  background: #132329;
+  background: linear-gradient(135deg, #132329 0%, #1B343E 100%);
   color: #FFFFFF;
   border-radius: 22px;
-  padding: 2.25rem;
+  padding: 2.5rem 2.5rem 0 2.5rem;
   display: grid;
   grid-template-columns: 1.25fr 0.75fr;
   gap: 2rem;
-  align-items: center;
+  align-items: end;
 }
 
 .fp-reportage-placeholder {
@@ -2148,6 +2081,12 @@
   .fp-3col-perspectives,
   .fp-mindset-shift-card {
     grid-template-columns: 1fr;
+    padding: 1.75rem 1.25rem;
+  }
+
+  .fp-quote-portrait-wrap {
+    margin: -42px auto 0 auto;
+    max-width: 240px;
   }
 
   .fp-mindmap-spine {

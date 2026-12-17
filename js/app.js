@@ -36,6 +36,7 @@ function initApp() {
   checkInitialArticleRoute();
   setupReadingProgressBar();
   setupNetworkStatus();
+  setupPortalScrollReveals();
 }
 
 /* ===================================================================
@@ -2807,6 +2808,7 @@ function renderDedicatedArticlePage(articleId) {
 
   // Initialize reading progress bar
   if (typeof setupReadingProgressBar === 'function') { setupReadingProgressBar(); }
+  if (typeof refreshPortalScrollReveals === 'function') { refreshPortalScrollReveals(); }
 }
 window.renderDedicatedArticlePage = renderDedicatedArticlePage;
 
@@ -2850,5 +2852,160 @@ function renderRelatedArticles(currentArt, isEn) {
       </article>
     `;
   }).join('');
+  if (typeof refreshPortalScrollReveals === 'function') { refreshPortalScrollReveals(); }
 }
 window.renderRelatedArticles = renderRelatedArticles;
+
+/* ===================================================================
+   PORTAL-WIDE SCROLL-TRIGGERED REVEALS (Reveal on scroll into view)
+   =================================================================== */
+let portalRevealObserver = null;
+let portalRevealRafPending = false;
+let portalRevealMutationObs = null;
+
+function assignPortalRevealVariant(el, indexHint) {
+  if (!el || el.classList.contains('portal-reveal')) return;
+  if (el.closest('.article-modal-backdrop, .offcanvas-drawer, .search-modal, .signin-modal-backdrop, .onboard-modal-backdrop, .fashion-masthead-hero, .fashion-header, .header-ad-leaderboard-wrap')) {
+    return;
+  }
+
+  let anim = 'portal-anim-up';
+  if (el.matches('.nhandan-section-header, .category-page-hero h1, .article-related-section h2, .heart-tap-header, #mission h2, #profiles h2, #photo h2, #subscribe h2')) {
+    anim = 'portal-anim-wipe';
+  } else if (el.matches('.hero-left-stream, .stream-card-mini, .hero-most-read-col:first-child')) {
+    anim = 'portal-anim-left';
+  } else if (el.matches('.hero-right-widgets, .widget-card-item')) {
+    anim = 'portal-anim-right';
+  } else if (el.matches('.hero-center-top-post, .nhandan-megastory-section, .video-hub-section, .heart-tap-container, .mosaic-hero-card, .culture-hero-card, .category-featured-card')) {
+    anim = 'portal-anim-expand';
+  }
+
+  // Compute sibling stagger only among direct reveal siblings inside grids/lists
+  let delayMs = 0;
+  if (el.parentElement) {
+    const siblings = Array.from(el.parentElement.children);
+    const pos = siblings.indexOf(el);
+    if (pos > 0 && siblings.length > 1) {
+      delayMs = Math.min(pos % 4, 3) * 85;
+    }
+  } else if (typeof indexHint === 'number') {
+    delayMs = (indexHint % 3) * 85;
+  }
+
+  el.classList.add('portal-reveal', anim);
+  if (delayMs > 0) {
+    el.style.setProperty('--reveal-delay', `${delayMs}ms`);
+  }
+  el.addEventListener('transitionend', () => {
+    el.style.removeProperty('--reveal-delay');
+  }, { once: true });
+}
+
+function revealVisiblePortalNodes() {
+  portalRevealRafPending = false;
+  const vh = window.innerHeight || 900;
+  const atPageBottom = (window.scrollY + vh) >= (document.documentElement.scrollHeight - 40);
+  document.querySelectorAll('.portal-reveal:not(.is-revealed)').forEach(el => {
+    const r = el.getBoundingClientRect();
+    // Reveal smoothly when scrolled into view, cleanly above, or at page bottom
+    if (atPageBottom || r.top < vh * 0.94) {
+      el.classList.add('is-revealed');
+      if (portalRevealObserver) portalRevealObserver.unobserve(el);
+    }
+  });
+}
+
+function collectPortalRevealTargets() {
+  const selectors = [
+    '.hero-left-stream .stream-card-mini',
+    '.hero-center-top-post',
+    '.hero-right-widgets .sidebar-widget-box',
+    '.nhandan-section-header',
+    '.nhandan-megastory-section',
+    '.society-lead-card',
+    '.society-right-grid > *',
+    '.mosaic-hero-card',
+    '.mosaic-card-small',
+    '.video-hub-section',
+    '.nhandan-opinion-strip',
+    '.nhandan-opinion-card',
+    '.culture-hero-card',
+    '.culture-list-item',
+    '.heart-tap-container',
+    '.category-page-hero',
+    '.category-featured-card',
+    '#categoryMainStream > *',
+    '.sidebar-widget-card',
+    '#sidebarTopRead > *',
+    '.category-grid > *',
+    '.articles-grid > *',
+    '.journal-grid > *',
+    '.fashion-journal-grid > *',
+    '.fashion-article-card',
+    '#mission',
+    '#profiles',
+    '#photo',
+    '#subscribe',
+    '.team-grid > *',
+    '.photo-gallery-grid > *',
+    '#standaloneArticleHost .article-hero-header',
+    '#standaloneArticleHost header',
+    '#standaloneArticleHost p',
+    '#standaloneArticleHost h2',
+    '#standaloneArticleHost h3',
+    '#standaloneArticleHost figure',
+    '#standaloneArticleHost blockquote',
+    '#standaloneArticleHost .article-body-text > *',
+    '.article-related-section',
+    '#relatedArticlesGrid > *',
+    '.related-articles-grid > *',
+    '.fashion-footer-container > *',
+    '.fashion-footer-bottom'
+  ].join(', ');
+
+  const targets = document.querySelectorAll(selectors);
+  targets.forEach((el, i) => {
+    assignPortalRevealVariant(el, i);
+    if (portalRevealObserver && el.classList.contains('portal-reveal') && !el.classList.contains('is-revealed')) {
+      portalRevealObserver.observe(el);
+    }
+  });
+}
+
+function refreshPortalScrollReveals() {
+  collectPortalRevealTargets();
+  requestAnimationFrame(revealVisiblePortalNodes);
+}
+window.refreshPortalScrollReveals = refreshPortalScrollReveals;
+
+function setupPortalScrollReveals() {
+  if ('IntersectionObserver' in window) {
+    portalRevealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          portalRevealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+  }
+
+  refreshPortalScrollReveals();
+
+  window.addEventListener('scroll', () => {
+    if (!portalRevealRafPending) {
+      portalRevealRafPending = true;
+      requestAnimationFrame(revealVisiblePortalNodes);
+    }
+  }, { passive: true });
+
+  // Automatically tag dynamically rendered grids / article switches / i18n rerenders
+  const mainEl = document.querySelector('main');
+  if (mainEl && 'MutationObserver' in window) {
+    portalRevealMutationObs = new MutationObserver(() => {
+      collectPortalRevealTargets();
+      requestAnimationFrame(revealVisiblePortalNodes);
+    });
+    portalRevealMutationObs.observe(mainEl, { childList: true, subtree: true });
+  }
+}

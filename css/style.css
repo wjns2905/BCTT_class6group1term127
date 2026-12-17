@@ -7172,3 +7172,55 @@ button, a, input, select, textarea {
 .drawer-backdrop:not(.active) {
   display: none !important;
 }
+
+/* ===================================================================
+   PORTAL-WIDE SCROLL-TRIGGERED REVEAL MOTION SYSTEM
+   Elements stay hidden until scrolled into view rather than pre-shown.
+   =================================================================== */
+.portal-reveal {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    transform 0.86s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    clip-path 0.86s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+}
+
+.portal-anim-up {
+  transform: translate3d(0, 32px, 0);
+}
+
+.portal-anim-left {
+  transform: translate3d(-38px, 0, 0);
+}
+
+.portal-anim-right {
+  transform: translate3d(38px, 0, 0);
+}
+
+.portal-anim-expand {
+  transform: scale(0.94);
+}
+
+.portal-anim-wipe {
+  transform: translate3d(0, 26px, 0);
+  clip-path: inset(0 0 22% 0);
+}
+
+.portal-reveal.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.portal-anim-wipe.is-revealed {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+}

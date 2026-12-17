@@ -61,6 +61,14 @@ function toggleLanguage() {
 window.toggleLanguage = toggleLanguage;
 
 
+function getSiteRootPrefix() {
+  const path = window.location.pathname.toLowerCase();
+  if (path.includes('/hearticles/')) return '../../';
+  if (path.includes('/finalproject')) return '../';
+  return '';
+}
+window.getSiteRootPrefix = getSiteRootPrefix;
+
 function syncHomepageCardsWithData(lang) {
   if (typeof ARTICLES_DATA === 'undefined') return;
   const isEn = (lang === 'en');
@@ -83,8 +91,12 @@ function syncHomepageCardsWithData(lang) {
 
     // 1. Sync Image src if present
     const img = el.querySelector('img');
-    if (img && art.image && !img.src.endsWith(art.image)) {
-      img.src = art.image;
+    const pfx = getSiteRootPrefix();
+    if (img && art.image) {
+      const targetSrc = (art.image.startsWith('http') || art.image.startsWith('../')) ? art.image : (pfx + art.image);
+      if (!img.getAttribute('src') || !img.getAttribute('src').endsWith(art.image)) {
+        img.src = targetSrc;
+      }
     }
 
     // 2. Sync title if present and not overridden by data-i18n
@@ -1336,8 +1348,7 @@ window.formatArticleSource = formatArticleSource;
 function renderModalVideoBlock(article, isEn, title) {
   if (!article.video && !article.streamUrl) return '';
 
-  const isSub = window.location.pathname.includes('/hearticles/');
-  const pfx = isSub ? '../../' : '';
+  const pfx = getSiteRootPrefix();
 
   // Case 0: Local MP4 video file
   if (article.video && article.video.endsWith('.mp4')) {
@@ -1449,15 +1460,17 @@ function attachModalHlsStream(streamUrl) {
 window.attachModalHlsStream = attachModalHlsStream;
 
 function getArticleUrl(articleId) {
-  const isSub = window.location.pathname.includes('/hearticles/');
+  const pfx = getSiteRootPrefix();
+  if (articleId === 'finalproject') {
+    return `${pfx}finalproject/index.html`;
+  }
   if (articleId === 'trending-1') {
-    return isSub ? '../madeuparticle/index.html' : 'hearticles/madeuparticle/index.html';
+    return `${pfx}hearticles/madeuparticle/index.html`;
   }
   if (articleId === 'trending-practice') {
-    return isSub ? '../photoandvideopractice/index.html' : 'hearticles/photoandvideopractice/index.html';
+    return `${pfx}hearticles/photoandvideopractice/index.html`;
   }
-  const prefix = isSub ? '../../' : '';
-  return `${prefix}article.html?id=${encodeURIComponent(articleId)}`;
+  return `${pfx}article.html?id=${encodeURIComponent(articleId)}`;
 }
 window.getArticleUrl = getArticleUrl;
 
@@ -1465,6 +1478,9 @@ function openArticleModal(articleId) {
   const path = window.location.pathname.toLowerCase();
 
   // Guard: If we are already on this article's dedicated page, DO NOT reload/redirect!
+  if (articleId === 'finalproject' && path.includes('/finalproject')) {
+    return;
+  }
   if (articleId === 'trending-practice' && (path.includes('photoandvideopractice') || path.includes('practice'))) {
     return;
   }
@@ -1671,7 +1687,11 @@ function submitComment(articleId) {
 
   localStorage.setItem(key, JSON.stringify(existing));
   input.value = '';
-  openArticleModal(articleId);
+  if (typeof window.renderFpComments === 'function' && window.location.pathname.toLowerCase().includes('/finalproject')) {
+    window.renderFpComments();
+  } else {
+    openArticleModal(articleId);
+  }
   showToast(currentLanguage === 'en' ? 'Your reflection has been posted!' : 'Bình luận của bạn đã được xuất bản!', 'check');
 }
 window.submitComment = submitComment;
@@ -2282,8 +2302,7 @@ function showPollResults() {
    =================================================================== */
 function handleImageError(img) {
   if (!img) return;
-  const isSub = window.location.pathname.includes('/hearticles/');
-  const pfx = isSub ? '../../' : '';
+  const pfx = getSiteRootPrefix();
   const cur = img.getAttribute('src') || img.src || '';
   if (!cur) return;
 
@@ -2589,12 +2608,16 @@ function checkInitialArticleRoute() {
   const path = window.location.pathname.toLowerCase();
   const hash = window.location.hash.toLowerCase();
 
-  // If already on ANY dedicated article page in /hearticles/, NEVER auto-redirect!
-  if (path.includes('/hearticles/')) {
+  // If already on ANY dedicated article page in /hearticles/ or /finalproject, NEVER auto-redirect!
+  if (path.includes('/hearticles/') || path.includes('/finalproject')) {
     return;
   }
 
   // Only handle hash-based deep links on homepage or main category pages
+  if (hash.includes('finalproject')) {
+    openArticleModal('finalproject');
+    return;
+  }
   if (hash.includes('madeuparticle')) {
     openArticleModal('trending-1');
     return;
@@ -2622,8 +2645,8 @@ function renderDedicatedArticlePage(articleId) {
   }
   host.dataset.renderedKey = renderKey;
 
-  const isSubfolder = window.location.pathname.includes('/hearticles/');
-  const pfx = isSubfolder ? '../../' : '';
+  const pfx = getSiteRootPrefix();
+  const isSubfolder = pfx !== '';
 
   const isEn = (currentLanguage === 'en');
   const title = (isEn && article.title_en) ? article.title_en : article.title;
@@ -2692,9 +2715,9 @@ function renderDedicatedArticlePage(articleId) {
   // Pre-process bodyHtml: adjust asset paths for subfolders and ensure onerror handlers
   if (isSubfolder) {
     bodyHtml = bodyHtml
-      .replace(/(src=["'])assets\//gi, '$1../../assets/')
-      .replace(/(poster=["'])assets\//gi, '$1../../assets/')
-      .replace(/(href=["'])assets\//gi, '$1../../assets/');
+      .replace(/(src=["'])assets\//gi, `$1${pfx}assets/`)
+      .replace(/(poster=["'])assets\//gi, `$1${pfx}assets/`)
+      .replace(/(href=["'])assets\//gi, `$1${pfx}assets/`);
   }
   bodyHtml = bodyHtml.replace(/<img\s+/gi, '<img onerror="handleImageError(this)" ');
   bodyHtml = bodyHtml.replace(/onerror="handleImageError\(this\)"\s+onerror="handleImageError\(this\)"/g, 'onerror="handleImageError(this)"');
@@ -2794,8 +2817,7 @@ function renderRelatedArticles(currentArt, isEn) {
   const catLink = document.getElementById('relatedCategoryLink');
   if (!grid || typeof ARTICLES_DATA === 'undefined') return;
 
-  const isSub = window.location.pathname.includes('/hearticles/');
-  const pfx = isSub ? '../../' : '';
+  const pfx = getSiteRootPrefix();
 
   if (heading) heading.textContent = isEn ? 'More In This Category' : 'Tin cùng chuyên mục';
   if (viewAll) viewAll.textContent = isEn ? 'View Category' : 'Xem tất cả';

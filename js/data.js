@@ -5,6 +5,61 @@
  */
 const ARTICLES_DATA = [
   {
+    "id": "finalproject",
+    "category": "trending",
+    "categoryName": "Trending",
+    "title": "Ngọc trai Hạ Long: Vẻ đẹp của sự không hoàn hảo",
+    "title_en": "Ha Long Pearls: The Beauty of Imperfection",
+    "subtitle": "Từ những trang trại nuôi cấy ngọc trai trên vịnh Hạ Long đến đôi tay tài hoa của người nghệ nhân, những viên ngọc mang hình dáng bất quy tắc và tì vết tự nhiên đang tìm thấy giá trị riêng vượt khỏi chuẩn mực tròn đều.",
+    "subtitle_en": "From the pearl farms of Ha Long Bay to the hands of skilled artisans, pearls with irregular shapes and natural blemishes are finding a distinct value beyond the standard of flawless roundness.",
+    "author": "Group 1 • Faculty of English Language and Culture (ULIS - VNU)",
+    "author_en": "Group 1 • Faculty of English Language and Culture (ULIS - VNU)",
+    "date": "Thursday, December 17, 2026 - 15:30 (GMT+7)",
+    "readTime": "12 min read",
+    "sourceName": "HEARTICLES. Special Feature • Ha Long Pearl JSC",
+    "sourceName_en": "HEARTICLES. Special Feature • Ha Long Pearl JSC",
+    "sourceUrl": "/finalproject",
+    "image": "assets/images/finalproject/company_halong_bay.jpg",
+    "imageCaption": "Trang trại nuôi cấy ngọc trai Hạ Long giữa lòng di sản vịnh Hạ Long. (Ảnh: Class 6 Group 1)",
+    "imageCaption_en": "Ha Long Pearl Farm nestled amid the sheltered limestone waters of Ha Long Bay. (Photo: Class 6 Group 1)",
+    "video": "assets/videos/finalproject/intro_flycam.mp4",
+    "isTopPost": true,
+    "isBreaking": true,
+    "views": "845.2K",
+    "likes": 2480,
+    "tags": [
+      "Final Project",
+      "Ha Long Pearls",
+      "Multimedia",
+      "Artisanship",
+      "Baroque",
+      "Class 6 Group 1"
+    ],
+    "content": [
+      "Trong hơn ba thập kỷ qua, giữa vùng nước lặng sóng của vịnh Hạ Long, nghề nuôi cấy ngọc trai đã kết tinh nên những báu vật mang dấu ấn của miền di sản. Thế nhưng đằng sau những viên ngọc tròn hoàn mỹ quen thuộc là phần lớn những viên ngọc mang hình thù bất quy tắc hay dấu vết tự nhiên.",
+      "Nếu những viên ngọc hoàn hảo đã có câu chuyện riêng về giá trị và vẻ đẹp, thì hành trình của những viên ngọc không hoàn hảo sẽ ra sao? Câu trả lời dần được hé lộ qua câu chuyện của những người làm nghề tại Công ty Cổ phần Ngọc trai Hạ Long.",
+      "## Chương I - Khởi nguồn: Từ đáy biển đến viên ngọc thô",
+      "Từ thập niên 1990, nghề nuôi trai lấy ngọc ở Quảng Ninh phát triển nhờ tiếp thu kỹ thuật nuôi cấy Nhật Bản. Trải qua quy trình 5 bước từ ươm giống, nuôi ngoài biển, cấy nhân, bồi đắp xà cừ đến thu hoạch, tỷ lệ tạo ngọc đạt khoảng 30% và chỉ khoảng 3% đạt chuẩn thượng hạng.",
+      "## Chương II - Phân loại: Một viên ngọc, nhiều lối đi",
+      "Tại phòng phân loại, ngọc thô được đánh giá qua bộ tiêu chí 4S - 2C (Size, Shape, Surface, Shine và Color, Coating) để phân định ngọc tròn, ngọc Baroque bất quy tắc, ngọc có tì vết và ngọc lỗi nặng không đạt chuẩn chế tác trang sức.",
+      "## Chương III & IV - Chế tác & Định giá: Vẻ đẹp vượt ngoài khuôn mẫu tròn",
+      "Từ kỹ thuật khoan xuyên và khoan nửa để giấu khuyết điểm đến các bộ sưu tập Baroque tôn vinh đường nét tự nhiên, mỗi viên ngọc đều có cơ hội viết tiếp chương đời mới hoặc được nghiền thành bột ngọc trai và chế tác thủ công mỹ nghệ xà cừ."
+    ],
+    "content_en": [
+      "For over three decades, nestled within the sheltered waters of Ha Long Bay, pearl farming has yielded treasures that embody the signature beauty of this heritage seascape. Yet behind the lustrous, perfectly round pearls the world commonly recognizes lies a vast majority of gems marked by irregular shapes or natural imperfections.",
+      "If flawless pearls already hold their own well-known narratives of beauty and worth, what becomes of those that fall short of perfection? The answer gradually unfolds through the stories of the craftspeople at Ha Long Pearl Joint Stock Company.",
+      "## Chapter I — Genesis: From the Seafloor to the Raw Pearl",
+      "Since the 1990s, pearl farming in Quang Ninh has developed through the adoption of Japanese cultivation techniques across five meticulous stages—from hatchery nursing and sea sorting to nucleation, open-sea cultivation, and harvesting—yielding an overall 30% pearl formation rate and only 3% top-grade pearls.",
+      "## Chapter II — Selection: One Pearl, Many Paths",
+      "Using the Six Criteria (4S: Size, Shape, Surface, Shine and 2C: Color, Coating), artisans classify raw pearls into Round, Baroque, Blemished, and Severely Flawed gems, proving that irregular shapes do not necessarily diminish value.",
+      "## Chapters III & IV — Transformation & Valuation: Beauty Beyond the Round Mold",
+      "Through precision half-drilling, full-drilling, and bespoke Baroque jewelry lines, artisans turn perceived flaws into signature character, while non-compliant pearls and shells find renewed life as pearl powder, cosmetics, and mother-of-pearl handicrafts."
+    ],
+    "canonicalUrl": "/finalproject",
+    "url": "/finalproject",
+    "slug": "finalproject"
+  },
+  {
     "id": "trending-practice",
     "category": "trending",
     "categoryName": "Trending",

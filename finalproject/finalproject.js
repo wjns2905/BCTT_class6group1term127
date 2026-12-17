@@ -1,0 +1,1041 @@
+/**
+ * HA LONG PEARLS: THE BEAUTY OF IMPERFECTION (/finalproject)
+ * Interactive Multimedia Scrollytelling & Pearl Lab Engine
+ */
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------------
+     1. WEB AUDIO OCEAN WAVES SYNTHESIZER (No external audio dependency)
+     ------------------------------------------------------------------------ */
+  let audioCtx = null;
+  let waveMasterGain = null;
+  let isWavesPlaying = false;
+
+  function initOceanAudio() {
+    if (audioCtx) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = new Ctx();
+
+    // Create 4 seconds of soft pink/brown noise for realistic surf wash
+    const bufferSize = audioCtx.sampleRate * 4;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    let lastOut = 0.0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      output[i] = (lastOut + 0.02 * white) / 1.02;
+      lastOut = output[i];
+      output[i] *= 2.8;
+    }
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    noise.loop = true;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 420;
+
+    // Slow LFO modulating both filter cutoff and gain like gentle bay waves
+    const waveLfo = audioCtx.createOscillator();
+    waveLfo.type = 'sine';
+    waveLfo.frequency.value = 0.14; // ~7 second wave cycle
+
+    const lfoFilterGain = audioCtx.createGain();
+    lfoFilterGain.gain.value = 260;
+    waveLfo.connect(lfoFilterGain);
+    lfoFilterGain.connect(filter.frequency);
+
+    const swellGain = audioCtx.createGain();
+    swellGain.gain.value = 0.35;
+    const lfoAmpGain = audioCtx.createGain();
+    lfoAmpGain.gain.value = 0.22;
+    waveLfo.connect(lfoAmpGain);
+    lfoAmpGain.connect(swellGain.gain);
+
+    waveMasterGain = audioCtx.createGain();
+    waveMasterGain.gain.value = 0.0;
+
+    noise.connect(filter);
+    filter.connect(swellGain);
+    swellGain.connect(waveMasterGain);
+    waveMasterGain.connect(audioCtx.destination);
+
+    noise.start();
+    waveLfo.start();
+  }
+
+  function updateAudioButtons() {
+    document.querySelectorAll('[data-fp-audio-toggle]').forEach(btn => {
+      btn.classList.toggle('is-playing', isWavesPlaying);
+      btn.innerHTML = isWavesPlaying
+        ? '<i class="fas fa-volume-up"></i> <span>Ocean Audio: On</span>'
+        : '<i class="fas fa-volume-mute"></i> <span>Ocean Audio: Off</span>';
+    });
+  }
+
+  function setWavesAudio(play) {
+    try {
+      if (play) {
+        initOceanAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        if (waveMasterGain && audioCtx) {
+          waveMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          waveMasterGain.gain.linearRampToValueAtTime(0.45, audioCtx.currentTime + 0.8);
+          isWavesPlaying = true;
+        }
+      } else {
+        if (waveMasterGain && audioCtx) {
+          waveMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          waveMasterGain.gain.linearRampToValueAtTime(0.0, audioCtx.currentTime + 0.4);
+        }
+        isWavesPlaying = false;
+      }
+    } catch (e) {
+      isWavesPlaying = false;
+    }
+    updateAudioButtons();
+  }
+
+  window.toggleOceanAudio = function () {
+    setWavesAudio(!isWavesPlaying);
+  };
+
+  /* ------------------------------------------------------------------------
+     2. HERO NACRE INTERACTION & ENTER STORY
+     ------------------------------------------------------------------------ */
+  function setupHeroNacre() {
+    const hero = document.getElementById('fpHeroStage');
+    if (!hero) return;
+
+    hero.addEventListener('pointermove', (e) => {
+      const rect = hero.getBoundingClientRect();
+      const mx = ((e.clientX - rect.left) / rect.width) * 100;
+      const my = ((e.clientY - rect.top) / rect.height) * 100;
+      hero.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+      hero.style.setProperty('--my', `${my.toFixed(1)}%`);
+    });
+
+    const enterBtn = document.getElementById('fpEnterStoryBtn');
+    const flycamVid = document.getElementById('fpFlycamVideo');
+    if (enterBtn) {
+      enterBtn.addEventListener('click', () => {
+        hero.classList.add('entered');
+        if (flycamVid) {
+          flycamVid.play().catch(() => {});
+        }
+        setWavesAudio(true);
+      });
+    }
+
+    // Also allow clicking floating pearl trigger to scroll cleanly into Chapter I
+    const pearlTrigger = document.getElementById('fpPearlTrigger');
+    if (pearlTrigger) {
+      pearlTrigger.addEventListener('click', () => {
+        const ch1 = document.getElementById('chapter-1');
+        if (ch1) ch1.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     3. SCROLL OBSERVERS (BUBBLES, OYSTER STATS, CHAPTER NAV, BAROQUE PEARLS)
+     ------------------------------------------------------------------------ */
+  function setupScrollObservers() {
+    const larvaHeader = document.getElementById('fpLarvaHeader');
+    const statCards = document.querySelectorAll('.fp-oyster-stat-card');
+    const chapterLinks = document.querySelectorAll('.fp-chap-link');
+    const sections = ['intro', 'chapter-1', 'chapter-2', 'chapter-3', 'chapter-4', 'conclusion']
+      .map(id => document.getElementById(id))
+      .filter(Boolean);
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            if (entry.target === larvaHeader) {
+              larvaHeader.classList.add('bubbles-active');
+            }
+            if (entry.target.classList.contains('fp-oyster-stat-card')) {
+              entry.target.classList.add('is-open');
+            }
+            if (entry.target.id === 'fpBaroquePlayground' && !baroqueDropped) {
+              baroqueDropped = true;
+              dropBaroquePearls();
+            }
+          }
+        });
+      }, { threshold: 0.25 });
+
+      if (larvaHeader) obs.observe(larvaHeader);
+      statCards.forEach(card => obs.observe(card));
+      const playground = document.getElementById('fpBaroquePlayground');
+      if (playground) obs.observe(playground);
+
+      const navObs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            chapterLinks.forEach(a => {
+              a.classList.toggle('active', a.getAttribute('href') === `#${entry.target.id}`);
+            });
+          }
+        });
+      }, { rootMargin: '-30% 0px -55% 0px' });
+      sections.forEach(s => navObs.observe(s));
+    } else {
+      statCards.forEach(card => card.classList.add('is-open'));
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     4. CHAPTER I: WHY AREN'T ALL PEARLS PERFECT? CAROUSEL
+     ------------------------------------------------------------------------ */
+  const FACTORS = [
+    {
+      title: 'Biological Traits',
+      desc: "Individual health and each oyster's capacity to produce pearls.",
+      img: '../assets/images/finalproject/factor_biological.jpg'
+    },
+    {
+      title: 'Water Environment',
+      desc: 'Water temperature, water quality, and overall growth conditions.',
+      img: '../assets/images/finalproject/factor_water.jpg'
+    },
+    {
+      title: 'Nucleation Technique',
+      desc: 'The precision and experience of the technician.',
+      img: '../assets/images/finalproject/factor_nucleation.jpg'
+    },
+    {
+      title: 'Post-Nucleation Care',
+      desc: 'Cleaning, inspecting, and monitoring the oysters after nucleation.',
+      img: '../assets/images/finalproject/factor_postcare.jpg'
+    }
+  ];
+  let currentFactorIdx = 0;
+
+  function renderFactorCarousel() {
+    const cards = document.querySelectorAll('.fp-factor-card');
+    const titleEl = document.getElementById('fpFactorTitle');
+    const descEl = document.getElementById('fpFactorDesc');
+    if (!cards.length) return;
+
+    const total = FACTORS.length;
+    const prevIdx = (currentFactorIdx - 1 + total) % total;
+    const nextIdx = (currentFactorIdx + 1) % total;
+
+    cards.forEach((card, idx) => {
+      card.classList.remove('is-active', 'is-hidden-side');
+      if (idx === currentFactorIdx) {
+        card.classList.add('is-active');
+        card.style.order = '2';
+      } else if (idx === prevIdx) {
+        card.style.order = '1';
+      } else if (idx === nextIdx) {
+        card.style.order = '3';
+      } else {
+        card.classList.add('is-hidden-side');
+      }
+    });
+
+    if (titleEl) titleEl.textContent = FACTORS[currentFactorIdx].title;
+    if (descEl) descEl.textContent = FACTORS[currentFactorIdx].desc;
+  }
+
+  window.stepFactorCarousel = function (delta) {
+    currentFactorIdx = (currentFactorIdx + delta + FACTORS.length) % FACTORS.length;
+    renderFactorCarousel();
+  };
+
+  window.selectFactorCard = function (idx) {
+    currentFactorIdx = idx;
+    renderFactorCarousel();
+  };
+
+  /* ------------------------------------------------------------------------
+     5. CHAPTER II: OYSTER SHELL REVEAL + SORTING GAME
+     ------------------------------------------------------------------------ */
+  window.toggleClassificationOyster = function () {
+    const box = document.getElementById('fpClassificationBox');
+    const btn = document.getElementById('fpClassificationToggleBtn');
+    if (!box || !btn) return;
+    const isOpen = box.classList.toggle('is-open');
+    btn.textContent = isOpen ? 'Close Oyster Shell' : 'Open Oyster Shell';
+  };
+
+  const GAME_PEARLS = {
+    A: {
+      title: 'A — Round Pearl',
+      desc: 'Nearly perfectly round, with a smooth surface, minimal blemishes and excellent luster.',
+      correct: false,
+      feedback: 'Not quite! This pearl meets high-quality standards and is suitable for jewelry making.'
+    },
+    B: {
+      title: 'B — Baroque Pearl',
+      desc: 'Naturally irregular and asymmetrical in shape, yet retaining attractive luster and iridescent nacre.',
+      correct: false,
+      feedback: 'Not quite! An irregular shape does not necessarily indicate poor quality. Baroque pearls can meet jewelry-making standards, and their distinctive shapes may inspire unique designs.'
+    },
+    C: {
+      title: 'C — Blemished Pearl',
+      desc: 'Features surface imperfections such as pits, bumps, spots or wrinkles, while retaining acceptable overall quality.',
+      correct: false,
+      feedback: 'Not quite! Despite its surface imperfections, this pearl remains suitable for jewelry making. Appropriate crafting techniques can help conceal certain blemishes.'
+    },
+    D: {
+      title: 'D — Severely Damaged Pearl',
+      desc: 'Exhibits severe cracks, peeling or chalky nacre, an exposed nucleus and significantly reduced luster.',
+      correct: true,
+      feedback: 'Correct! The severe damage prevents this pearl from meeting jewelry-making standards. However, it may still be repurposed for other applications rather than being discarded.'
+    }
+  };
+  let selectedGamePearl = 'D';
+
+  window.inspectGamePearl = function (id) {
+    selectedGamePearl = id;
+    document.querySelectorAll('.fp-game-pearl-slot').forEach(slot => {
+      slot.classList.toggle('is-selected', slot.dataset.pearlId === id);
+    });
+    const data = GAME_PEARLS[id];
+    const tEl = document.getElementById('fpGamePearlTitle');
+    const dEl = document.getElementById('fpGamePearlDesc');
+    if (tEl && data) tEl.textContent = data.title;
+    if (dEl && data) dEl.textContent = data.desc;
+  };
+
+  window.placePearlInJar = function (pearlId) {
+    const id = pearlId || selectedGamePearl;
+    if (!id || !GAME_PEARLS[id]) return;
+    window.inspectGamePearl(id);
+    const data = GAME_PEARLS[id];
+
+    document.querySelectorAll('.fp-game-pearl-slot').forEach(slot => {
+      slot.classList.toggle('is-in-jar', slot.dataset.pearlId === id);
+    });
+
+    const jarSlot = document.getElementById('fpJarDroppedPreview');
+    if (jarSlot) {
+      jarSlot.innerHTML = `<span style="font-size:0.78rem; font-weight:800; color:#FFFFFF; background:rgba(255,255,255,0.14); padding:0.25rem 0.65rem; border-radius:999px;">${data.title}</span>`;
+    }
+
+    const fb = document.getElementById('fpGameFeedback');
+    if (fb) {
+      fb.classList.remove('is-correct', 'is-wrong');
+      fb.classList.add('is-visible', data.correct ? 'is-correct' : 'is-wrong');
+      fb.innerHTML = `<strong>${data.correct ? 'Correct!' : 'Not quite!'}</strong> ${data.feedback.replace(/^(Correct!|Not quite!)\s*/i, '')}`;
+    }
+  };
+
+  window.resetPearlGame = function () {
+    document.querySelectorAll('.fp-game-pearl-slot').forEach(slot => {
+      slot.classList.remove('is-in-jar', 'is-selected');
+    });
+    const jarSlot = document.getElementById('fpJarDroppedPreview');
+    if (jarSlot) jarSlot.innerHTML = '';
+    const fb = document.getElementById('fpGameFeedback');
+    if (fb) fb.className = 'fp-game-feedback';
+    window.inspectGamePearl('A');
+  };
+
+  function setupDragAndDropGame() {
+    const slots = document.querySelectorAll('.fp-game-pearl-slot');
+    const jar = document.getElementById('fpJarDropzone');
+    if (!slots.length || !jar) return;
+
+    slots.forEach(slot => {
+      slot.addEventListener('dragstart', (e) => {
+        const id = slot.dataset.pearlId;
+        window.inspectGamePearl(id);
+        if (e.dataTransfer) {
+          e.dataTransfer.setData('text/plain', id);
+        }
+      });
+    });
+
+    jar.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      jar.classList.add('is-dragover');
+    });
+    jar.addEventListener('dragleave', () => {
+      jar.classList.remove('is-dragover');
+    });
+    jar.addEventListener('drop', (e) => {
+      e.preventDefault();
+      jar.classList.remove('is-dragover');
+      const droppedId = (e.dataTransfer && e.dataTransfer.getData('text/plain')) || selectedGamePearl;
+      window.placePearlInJar(droppedId);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     6. THE PEARL LAB (4S 2C TABS & REAL-TIME SIMULATORS)
+     ------------------------------------------------------------------------ */
+  window.switchPearlLabTab = function (tabKey) {
+    document.querySelectorAll('.fp-lab-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.labTab === tabKey);
+    });
+    document.querySelectorAll('.fp-lab-panel').forEach(panel => {
+      panel.classList.toggle('active', panel.dataset.labPanel === tabKey);
+    });
+  };
+
+  // 01. SIZE
+  function setupSizeLab() {
+    const slider = document.getElementById('fpSizeSlider');
+    const pearl = document.getElementById('fpSizePearl');
+    const readEl = document.getElementById('fpSizeReadout');
+    if (!slider || !pearl || !readEl) return;
+
+    function updateSize() {
+      const mm = parseFloat(slider.value);
+      // Map 3..18 mm to 34..132 px
+      const px = 34 + ((mm - 3) / 15) * 98;
+      pearl.style.width = `${px.toFixed(1)}px`;
+      pearl.style.height = `${px.toFixed(1)}px`;
+      readEl.textContent = `${mm.toFixed(1)} mm`;
+    }
+    slider.addEventListener('input', updateSize);
+    updateSize();
+  }
+
+  // 02. SHAPE
+  const SHAPES_DATA = {
+    round: {
+      title: 'Round - Ngọc tròn',
+      desc: 'Nearly spherical in form, typically favored in traditional jewelry designs.'
+    },
+    oval: {
+      title: 'Oval - Ngọc bầu dục',
+      desc: 'Elongated and relatively symmetrical in shape.'
+    },
+    drop: {
+      title: 'Drop - Ngọc giọt nước',
+      desc: 'Tapering smoothly toward one end, often well-suited for pendants or earrings.'
+    },
+    button: {
+      title: 'Button - Ngọc dạng nút',
+      desc: 'Slightly flattened and disc-like, ideal for flush-mounted settings.'
+    },
+    baroque: {
+      title: 'Baroque - Ngọc bất quy tắc',
+      desc: 'Naturally irregular in form; not inherently flawed, and often prized as material for bespoke designs.'
+    }
+  };
+
+  window.selectPearlShape = function (shapeKey) {
+    const pearl = document.getElementById('fpShapePearl');
+    const titleEl = document.getElementById('fpShapeTitle');
+    const descEl = document.getElementById('fpShapeDesc');
+    document.querySelectorAll('.fp-shape-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.shape === shapeKey);
+    });
+    if (pearl) {
+      pearl.className = `fp-shape-pearl shape-${shapeKey}`;
+    }
+    if (SHAPES_DATA[shapeKey]) {
+      if (titleEl) titleEl.textContent = SHAPES_DATA[shapeKey].title;
+      if (descEl) descEl.textContent = SHAPES_DATA[shapeKey].desc;
+    }
+  };
+
+  // 03. SURFACE
+  function setupSurfaceLab() {
+    const slider = document.getElementById('fpSurfaceSlider');
+    const marks = document.querySelectorAll('.fp-blemish-mark');
+    const titleEl = document.getElementById('fpSurfaceLabel');
+    if (!slider) return;
+
+    function updateSurface() {
+      const val = parseInt(slider.value, 10);
+      marks.forEach((m, idx) => {
+        const threshold = parseInt(m.dataset.thresh || '0', 10);
+        if (val >= threshold) {
+          const factor = Math.min(1, (val - threshold + 15) / 35);
+          m.style.opacity = factor.toFixed(2);
+          m.style.transform = `scale(${(0.7 + factor * 0.35).toFixed(2)})`;
+        } else {
+          m.style.opacity = '0';
+        }
+      });
+
+      if (titleEl) {
+        if (val <= 20) {
+          titleEl.textContent = 'Virtually clean surface (Minimal blemishes)';
+        } else if (val <= 55) {
+          titleEl.textContent = 'A few minor blemishes (Light pits or spots)';
+        } else {
+          titleEl.textContent = 'Noticeable surface flaws (Multiple pits and ridges)';
+        }
+      }
+    }
+    slider.addEventListener('input', updateSurface);
+    updateSurface();
+  }
+
+  // 04. SHINE (LIGHT & LUSTER LAB)
+  function setupLusterLab() {
+    const sharpSlider = document.getElementById('fpLusterSharpSlider');
+    const angleSlider = document.getElementById('fpLusterAngleSlider');
+    const lightOrb = document.getElementById('fpLusterOrb');
+    const ray1 = document.getElementById('fpLusterRay1');
+    const ray2 = document.getElementById('fpLusterRay2');
+    const specularGroup = document.getElementById('fpLusterSpecular');
+    const specularBlur = document.getElementById('fpLusterBlurFilter');
+    const shadeGrad = document.getElementById('fpPearlShadeGrad');
+    const fbEl = document.getElementById('fpLusterFeedback');
+    const sharpPctEl = document.getElementById('fpLusterSharpPct');
+    if (!sharpSlider || !angleSlider) return;
+
+    function updateLuster() {
+      const sharpness = parseInt(sharpSlider.value, 10); // 0..100
+      const angleDeg = parseFloat(angleSlider.value);    // -155..-25 along upper arc
+
+      const cx = 260;
+      const cy = 165;
+      const rPearl = 104;
+      const arcR = 178;
+      const rad = (angleDeg * Math.PI) / 180;
+
+      // Light source position along circular arc
+      const lx = cx + Math.cos(rad) * arcR;
+      const ly = cy + Math.sin(rad) * arcR;
+
+      // Specular reflection point on pearl surface
+      const sx = cx + Math.cos(rad) * (rPearl * 0.56);
+      const sy = cy + Math.sin(rad) * (rPearl * 0.56);
+
+      if (lightOrb) {
+        lightOrb.setAttribute('cx', lx.toFixed(1));
+        lightOrb.setAttribute('cy', ly.toFixed(1));
+      }
+
+      // Two thin dashed lines showing light direction
+      const perpX = -Math.sin(rad) * 14;
+      const perpY = Math.cos(rad) * 14;
+      const hitX = cx + Math.cos(rad) * (rPearl * 0.88);
+      const hitY = cy + Math.sin(rad) * (rPearl * 0.88);
+      if (ray1) {
+        ray1.setAttribute('x1', (lx + perpX).toFixed(1));
+        ray1.setAttribute('y1', (ly + perpY).toFixed(1));
+        ray1.setAttribute('x2', (hitX + perpX).toFixed(1));
+        ray1.setAttribute('y2', (hitY + perpY).toFixed(1));
+      }
+      if (ray2) {
+        ray2.setAttribute('x1', (lx - perpX).toFixed(1));
+        ray2.setAttribute('y1', (ly - perpY).toFixed(1));
+        ray2.setAttribute('x2', (hitX - perpX).toFixed(1));
+        ray2.setAttribute('y2', (hitY - perpY).toFixed(1));
+      }
+
+      // Shift 3D sphere lighting gradient smoothly with light angle
+      if (shadeGrad) {
+        const fx = 50 + Math.cos(rad) * 28;
+        const fy = 50 + Math.sin(rad) * 28;
+        shadeGrad.setAttribute('fx', `${fx.toFixed(1)}%`);
+        shadeGrad.setAttribute('fy', `${fy.toFixed(1)}%`);
+      }
+
+      // Continuous blur & crispness based on sharpness (0..100%)
+      if (specularBlur) {
+        const stdDev = ((100 - sharpness) / 100) * 15 + 0.6;
+        specularBlur.setAttribute('stdDeviation', stdDev.toFixed(2));
+      }
+      if (specularGroup) {
+        const rot = angleDeg + 90;
+        specularGroup.setAttribute('transform', `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${rot.toFixed(1)})`);
+        const opacity = 0.42 + (sharpness / 100) * 0.56;
+        specularGroup.setAttribute('opacity', opacity.toFixed(2));
+      }
+
+      if (sharpPctEl) sharpPctEl.textContent = `${sharpness}%`;
+
+      if (fbEl) {
+        let msg = '';
+        if (sharpness <= 25) {
+          msg = 'Blurry reflection (0–25%) — Light scatters softly across the surface with diffused edges.';
+        } else if (sharpness <= 50) {
+          msg = 'Soft, indistinct reflection (26–50%) — Surface luster shows gentle glow without sharp outlines.';
+        } else if (sharpness <= 75) {
+          msg = 'Moderately clear reflection (51–75%) — Reflected light forms defined, balanced highlights.';
+        } else {
+          msg = 'Very sharp reflection (76–100%) — Mirror-like brilliance radiates crisp depth from within the nacre.';
+        }
+        fbEl.textContent = msg;
+      }
+    }
+
+    sharpSlider.addEventListener('input', updateLuster);
+    angleSlider.addEventListener('input', updateLuster);
+    updateLuster();
+  }
+
+  // 05. COLOR SPECTRUM
+  const BODY_COLORS = {
+    white: {
+      name: 'White / Ivory / Cream',
+      bg: 'radial-gradient(circle at 32% 28%, #FFFFFF 0%, #F4F3EE 46%, #D7D6CE 78%, #A9A9A2 100%)'
+    },
+    gold: {
+      name: 'Gold / Champagne',
+      bg: 'radial-gradient(circle at 32% 28%, #FFF9E6 0%, #F2DFAC 45%, #D3B469 78%, #9D803A 100%)'
+    },
+    pink: {
+      name: 'Pink / Peach',
+      bg: 'radial-gradient(circle at 32% 28%, #FFF7F8 0%, #F3D4DB 46%, #D6A7B2 78%, #A2737F 100%)'
+    },
+    silver: {
+      name: 'Gray / Silver',
+      bg: 'radial-gradient(circle at 32% 28%, #FFFFFF 0%, #D9E0E6 46%, #AEB9C2 78%, #7B8894 100%)'
+    },
+    peacock: {
+      name: 'Dark / Peacock Hues',
+      bg: 'radial-gradient(circle at 32% 28%, #C4D2D6 0%, #5B6C72 44%, #2F3E45 76%, #182328 100%)'
+    }
+  };
+
+  const OVERTONES = {
+    none: { name: 'None', css: 'transparent' },
+    rose: { name: 'Rose Pink', css: 'radial-gradient(circle at 76% 78%, rgba(235, 162, 184, 0.55) 0%, rgba(235, 162, 184, 0.16) 38%, transparent 65%)' },
+    green: { name: 'Sea Green', css: 'radial-gradient(circle at 76% 78%, rgba(130, 206, 178, 0.55) 0%, rgba(130, 206, 178, 0.16) 38%, transparent 65%)' },
+    violet: { name: 'Violet / Peacock', css: 'radial-gradient(circle at 76% 78%, rgba(168, 148, 224, 0.58) 0%, rgba(168, 148, 224, 0.18) 38%, transparent 65%)' }
+  };
+
+  let curBodyColor = 'white';
+  let curOvertone = 'violet';
+
+  function renderColorPearl() {
+    const pearl = document.getElementById('fpColorPearl');
+    const overtoneEl = document.getElementById('fpColorOvertoneGlow');
+    const summaryEl = document.getElementById('fpColorSummary');
+
+    document.querySelectorAll('.fp-swatch-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.bodyColor === curBodyColor);
+    });
+    document.querySelectorAll('.fp-overtone-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.overtone === curOvertone);
+    });
+
+    if (pearl && BODY_COLORS[curBodyColor]) {
+      pearl.style.background = `radial-gradient(circle at 30% 26%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.35) 14%, transparent 40%), ${BODY_COLORS[curBodyColor].bg}`;
+    }
+    if (overtoneEl && OVERTONES[curOvertone]) {
+      overtoneEl.style.background = OVERTONES[curOvertone].css;
+      overtoneEl.style.opacity = curOvertone === 'none' ? '0' : '1';
+    }
+    if (summaryEl) {
+      summaryEl.textContent = `Bodycolor: ${BODY_COLORS[curBodyColor].name} · Secondary Overtone: ${OVERTONES[curOvertone].name}`;
+    }
+  }
+
+  window.selectBodyColor = function (key) {
+    curBodyColor = key;
+    renderColorPearl();
+  };
+
+  window.selectOvertone = function (key) {
+    curOvertone = key;
+    renderColorPearl();
+  };
+
+  // 06. COATING (NACRE THICKNESS)
+  let coatingMode = 'cutaway';
+  window.setCoatingMode = function (mode) {
+    coatingMode = mode;
+    document.querySelectorAll('.fp-coating-mode-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    const cutaway = document.getElementById('fpCoatingCutawayGroup');
+    if (cutaway) {
+      cutaway.style.opacity = mode === 'cutaway' ? '1' : '0';
+    }
+  };
+
+  function setupCoatingLab() {
+    const slider = document.getElementById('fpCoatingSlider');
+    const nucleus = document.getElementById('fpCoatingNucleus');
+    const ringsGroup = document.getElementById('fpCoatingRingsGroup');
+    const readout = document.getElementById('fpCoatingReadout');
+    if (!slider || !nucleus || !ringsGroup) return;
+
+    function updateCoating() {
+      const pct = parseInt(slider.value, 10); // 15..100
+      // Nucleus radius shrinks slightly as nacre coating thickens (e.g., 78 -> 48 out of 108)
+      const outerR = 106;
+      const nucR = 78 - ((pct - 15) / 85) * 32;
+      nucleus.setAttribute('r', nucR.toFixed(1));
+
+      const ringCount = 5;
+      const thickness = outerR - nucR;
+      const rings = ringsGroup.querySelectorAll('circle');
+      rings.forEach((c, i) => {
+        const r = nucR + (thickness * (i + 1)) / ringCount;
+        c.setAttribute('r', r.toFixed(1));
+      });
+
+      if (readout) {
+        if (pct < 35) readout.textContent = 'Thin Nacre Coating — Vulnerable to wear, muted depth';
+        else if (pct < 70) readout.textContent = 'Moderate Nacre Coating — Balanced durability and luster';
+        else readout.textContent = 'Thick, Resilient Nacre Coating — Deep iridescence and longevity';
+      }
+    }
+    slider.addEventListener('input', updateCoating);
+    updateCoating();
+  }
+
+  /* ------------------------------------------------------------------------
+     7. QUALITY GRADING LAB (A / AA / AAA / AAAA)
+     ------------------------------------------------------------------------ */
+  const GRADES = {
+    A: {
+      title: 'A — Lower Quality Grade',
+      desc: 'May exhibit multiple noticeable blemishes or limited luster.'
+    },
+    AA: {
+      title: 'AA — Intermediate Quality Grade',
+      desc: 'May show some surface blemishes, with luster and overall quality varying by grading standards.'
+    },
+    AAA: {
+      title: 'AAA — High Quality Grade',
+      desc: 'Typically characterized by strong luster and a surface with very few noticeable imperfections.'
+    },
+    AAAA: {
+      title: 'AAAA — Ultra-High Quality Grade',
+      desc: 'Typically characterized by exceptional luster and a virtually blemish-free surface.'
+    }
+  };
+
+  window.selectPearlGrade = function (grade) {
+    document.querySelectorAll('.fp-grade-col').forEach(col => {
+      col.classList.toggle('active', col.dataset.grade === grade);
+    });
+    document.querySelectorAll('.fp-grade-pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.grade === grade);
+    });
+    const tEl = document.getElementById('fpGradeTitle');
+    const dEl = document.getElementById('fpGradeDesc');
+    if (GRADES[grade]) {
+      if (tEl) tEl.textContent = GRADES[grade].title;
+      if (dEl) dEl.textContent = GRADES[grade].desc;
+    }
+  };
+
+  /* ------------------------------------------------------------------------
+     8. CHAPTER III: DRILLING TECHNIQUES SWITCHER & BAROQUE PHYSICS
+     ------------------------------------------------------------------------ */
+  window.selectDrillingMode = function (mode) {
+    document.querySelectorAll('.fp-drill-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.drill === mode);
+    });
+    const hole = document.getElementById('fpDrillHoleRect');
+    const pin = document.getElementById('fpDrillPinRect');
+    const lbl = document.getElementById('fpDrillCalloutText');
+    const titleEl = document.getElementById('fpDrillTitle');
+    const descEl = document.getElementById('fpDrillDesc');
+
+    if (mode === 'full') {
+      if (hole) { hole.setAttribute('y', '42'); hole.setAttribute('height', '216'); }
+      if (pin)  { pin.setAttribute('y', '14'); pin.setAttribute('height', '272'); }
+      if (lbl)  lbl.textContent = 'Through-drill channel';
+      if (titleEl) titleEl.textContent = 'Full-Drilling (Through-Drilling)';
+      if (descEl) descEl.textContent = 'A drilling technique that creates a single hole passing all the way through the pearl, leaving two openings.';
+    } else {
+      if (hole) { hole.setAttribute('y', '150'); hole.setAttribute('height', '108'); }
+      if (pin)  { pin.setAttribute('y', '156'); pin.setAttribute('height', '130'); }
+      if (lbl)  lbl.textContent = 'Partial drill pocket';
+      if (titleEl) titleEl.textContent = 'Half-Drilling';
+      if (descEl) descEl.textContent = 'A drilling technique that creates a single shallow hole into the pearl without piercing all the way through.';
+    }
+  };
+
+  let baroqueDropped = false;
+  let baroquePearls = [];
+  let baroqueAnimId = null;
+
+  function dropBaroquePearls() {
+    const canvas = document.getElementById('fpBaroqueCanvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = (canvas.width = rect.width || 800);
+    const h = (canvas.height = rect.height || 360);
+
+    const shapes = [
+      { rx: 28, ry: 22, lobes: [1.08, 0.92, 1.12, 0.88, 1.04, 0.95] },
+      { rx: 32, ry: 25, lobes: [0.92, 1.14, 0.96, 1.10, 0.86, 1.06] },
+      { rx: 24, ry: 29, lobes: [1.05, 0.88, 1.15, 0.92, 1.08, 0.90] },
+      { rx: 35, ry: 26, lobes: [1.12, 0.94, 0.90, 1.14, 0.96, 1.05] }
+    ];
+    const tints = ['#F7F7F5', '#EDE9E0', '#E6EEF2', '#F2EAF0', '#ECE8DE'];
+
+    baroquePearls = Array.from({ length: 14 }, (_, i) => {
+      const s = shapes[i % shapes.length];
+      return {
+        x: 60 + ((w - 120) / 13) * i + (Math.random() - 0.5) * 28,
+        y: -40 - Math.random() * 240,
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: Math.random() * 1.5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.03,
+        rx: s.rx,
+        ry: s.ry,
+        lobes: s.lobes,
+        tint: tints[i % tints.length]
+      };
+    });
+
+    if (!baroqueAnimId) {
+      runBaroquePhysics();
+    }
+  }
+  window.reDropBaroquePearls = dropBaroquePearls;
+
+  function runBaroquePhysics() {
+    const canvas = document.getElementById('fpBaroqueCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const floorY = h - 24;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle floor shadow line
+    ctx.strokeStyle = 'rgba(24, 52, 64, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(24, floorY);
+    ctx.lineTo(w - 24, floorY);
+    ctx.stroke();
+
+    baroquePearls.forEach((p, idx) => {
+      p.vy += 0.42; // gravity
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+
+      const rApprox = Math.max(p.rx, p.ry);
+      if (p.y + rApprox * 0.85 >= floorY) {
+        p.y = floorY - rApprox * 0.85;
+        p.vy *= -0.45;
+        p.vx *= 0.92;
+        p.vrot *= 0.88;
+        if (Math.abs(p.vy) < 0.6) p.vy = 0;
+      }
+      if (p.x < rApprox + 12) { p.x = rApprox + 12; p.vx *= -0.6; }
+      if (p.x > w - rApprox - 12) { p.x = w - rApprox - 12; p.vx *= -0.6; }
+
+      // Gentle pearl-to-pearl separation
+      for (let j = idx + 1; j < baroquePearls.length; j++) {
+        const q = baroquePearls[j];
+        const dx = q.x - p.x;
+        const dy = q.y - p.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const minD = (p.rx + q.rx) * 0.88;
+        if (dist < minD) {
+          const overlap = (minD - dist) * 0.35;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          p.x -= nx * overlap;
+          p.y -= ny * overlap;
+          q.x += nx * overlap;
+          q.y += ny * overlap;
+        }
+      }
+
+      // Draw organic baroque silhouette with specular highlight
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+
+      ctx.beginPath();
+      const pts = p.lobes.length;
+      for (let k = 0; k <= pts * 8; k++) {
+        const theta = (k / (pts * 8)) * Math.PI * 2;
+        const lobeIdx = (theta / (Math.PI * 2)) * pts;
+        const i0 = Math.floor(lobeIdx) % pts;
+        const i1 = (i0 + 1) % pts;
+        const frac = lobeIdx - Math.floor(lobeIdx);
+        const mult = p.lobes[i0] * (1 - frac) + p.lobes[i1] * frac;
+        const px = Math.cos(theta) * p.rx * mult;
+        const py = Math.sin(theta) * p.ry * mult;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+
+      const grad = ctx.createRadialGradient(-p.rx * 0.35, -p.ry * 0.35, 3, 0, 0, p.rx * 1.25);
+      grad.addColorStop(0, '#FFFFFF');
+      grad.addColorStop(0.42, p.tint);
+      grad.addColorStop(0.82, '#C8D0D6');
+      grad.addColorStop(1, '#8E9CA5');
+      ctx.fillStyle = grad;
+      ctx.shadowColor = 'rgba(16, 35, 44, 0.2)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 5;
+      ctx.fill();
+
+      // Specular spot
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.beginPath();
+      ctx.ellipse(-p.rx * 0.32, -p.ry * 0.3, p.rx * 0.22, p.ry * 0.14, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    });
+
+    baroqueAnimId = requestAnimationFrame(runBaroquePhysics);
+  }
+
+  function setupBaroquePointerInteraction() {
+    const canvas = document.getElementById('fpBaroqueCanvas');
+    if (!canvas) return;
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      baroquePearls.forEach(p => {
+        const dx = p.x - mx;
+        const dy = p.y - my;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 75 && dist > 1) {
+          const force = ((75 - dist) / 75) * 2.2;
+          p.vx += (dx / dist) * force;
+          p.vy -= force * 1.3;
+          p.vrot += (Math.random() - 0.5) * 0.06;
+        }
+      });
+    });
+    canvas.addEventListener('click', () => {
+      baroquePearls.forEach(p => {
+        p.vy -= 6 + Math.random() * 5;
+        p.vx += (Math.random() - 0.5) * 5;
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     9. DID YOU KNOW? CIRCLES & READER'S PERSPECTIVE POLL
+     ------------------------------------------------------------------------ */
+  window.toggleDykCircle = function (card) {
+    if (!card) return;
+    card.classList.toggle('is-expanded');
+  };
+
+  const FP_POLL_KEY = 'fp_pearl_perspective_poll_v1';
+  const defaultPollCounts = { 1: 18, 2: 46, 3: 32, 4: 24 };
+  let selectedPollChoice = null;
+
+  function renderFpPoll() {
+    const saved = JSON.parse(localStorage.getItem(FP_POLL_KEY) || 'null');
+    const counts = (saved && saved.counts) ? saved.counts : { ...defaultPollCounts };
+    const voted = saved && saved.voted;
+    const total = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+
+    document.querySelectorAll('.fp-poll-option-card').forEach(btn => {
+      const opt = btn.dataset.pollOpt;
+      const pct = Math.round((counts[opt] / total) * 100);
+      const fill = btn.querySelector('.fp-poll-fill');
+      const pctEl = btn.querySelector('.fp-poll-pct');
+      btn.classList.toggle('is-chosen', String(selectedPollChoice || voted) === String(opt));
+      if (voted) {
+        if (fill) fill.style.width = `${pct}%`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+      } else {
+        if (fill) fill.style.width = '0%';
+        if (pctEl) pctEl.textContent = '';
+      }
+    });
+
+    const submitBtn = document.getElementById('fpPollSubmitBtn');
+    if (submitBtn && voted) {
+      submitBtn.textContent = 'VOTE SUBMITTED';
+      submitBtn.disabled = true;
+      submitBtn.style.opacity = '0.85';
+    }
+  }
+
+  window.chooseFpPollOption = function (opt) {
+    const saved = JSON.parse(localStorage.getItem(FP_POLL_KEY) || 'null');
+    if (saved && saved.voted) return;
+    selectedPollChoice = opt;
+    renderFpPoll();
+  };
+
+  window.submitFpPollVote = function () {
+    if (!selectedPollChoice) {
+      if (typeof showToast === 'function') showToast('Please select an option first.', 'info');
+      return;
+    }
+    const counts = { ...defaultPollCounts };
+    counts[selectedPollChoice] = (counts[selectedPollChoice] || 0) + 1;
+    localStorage.setItem(FP_POLL_KEY, JSON.stringify({ voted: selectedPollChoice, counts }));
+    renderFpPoll();
+  };
+
+  /* ------------------------------------------------------------------------
+     10. COMMENTS & LIKE SYNC FOR FINALPROJECT
+     ------------------------------------------------------------------------ */
+  function renderFpComments() {
+    const container = document.getElementById('commentsListContainer');
+    const countEl = document.getElementById('commentCount');
+    if (!container) return;
+    const savedComments = JSON.parse(localStorage.getItem('comments_finalproject') || '[]');
+    if (countEl) countEl.textContent = savedComments.length;
+    if (savedComments.length === 0) {
+      container.innerHTML = '<p style="color:var(--color-text-muted); font-size:0.9rem; font-style:italic;">Be the first to share your reflections on this pearl journey.</p>';
+      return;
+    }
+    container.innerHTML = savedComments.map(c => `
+      <div class="comment-item-card" style="background:#FFFFFF; border:1px solid var(--color-border-hairline); border-radius:var(--radius-md); padding:0.85rem 1rem; margin-bottom:0.75rem; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
+          <strong style="color:var(--color-brand-primary); font-size:0.9rem;">${c.author}</strong>
+          <span style="font-size:0.75rem; color:var(--color-text-muted);">${c.time}</span>
+        </div>
+        <p style="font-size:0.9rem; color:var(--color-text-body); margin:0;">${c.text}</p>
+      </div>
+    `).join('');
+  }
+  window.renderFpComments = renderFpComments;
+
+  function syncFpLikeState() {
+    const isLiked = localStorage.getItem('liked_finalproject') === 'true';
+    const btn = document.getElementById('likeBtn_finalproject');
+    const countEl = document.getElementById('likeCount_finalproject');
+    if (btn && isLiked) btn.classList.add('liked');
+    if (countEl && typeof ARTICLES_DATA !== 'undefined') {
+      const art = ARTICLES_DATA.find(a => a.id === 'finalproject');
+      if (art) countEl.textContent = art.likes + (isLiked ? 1 : 0);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     INIT ALL
+     ------------------------------------------------------------------------ */
+  document.addEventListener('DOMContentLoaded', () => {
+    setupHeroNacre();
+    setupScrollObservers();
+    renderFactorCarousel();
+    setupDragAndDropGame();
+    window.inspectGamePearl('A');
+    setupSizeLab();
+    window.selectPearlShape('round');
+    setupSurfaceLab();
+    setupLusterLab();
+    renderColorPearl();
+    setupCoatingLab();
+    window.selectPearlGrade('AA');
+    window.selectDrillingMode('half');
+    setupBaroquePointerInteraction();
+    renderFpPoll();
+    renderFpComments();
+    syncFpLikeState();
+    if (typeof renderRelatedArticles === 'function' && typeof ARTICLES_DATA !== 'undefined') {
+      const fpArt = ARTICLES_DATA.find(a => a.id === 'finalproject');
+      if (fpArt) renderRelatedArticles(fpArt, true);
+    }
+  });
+})();

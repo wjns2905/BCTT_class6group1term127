@@ -639,6 +639,18 @@
       syncMindmapSpineGeometry();
       scheduleStageUpdate();
     }, { passive: true });
+
+    // Pause background ambient soundtrack if user interacts with the embedded Google Drive reportage player
+    const reportageFrame = document.getElementById('fpReportageIframe');
+    if (reportageFrame) {
+      window.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (document.activeElement === reportageFrame && isSoundPlaying) {
+            setMainSoundtrack(false);
+          }
+        }, 60);
+      });
+    }
     scheduleStageUpdate();
   }
 

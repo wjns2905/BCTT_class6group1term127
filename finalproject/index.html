@@ -104,6 +104,15 @@
         <span>Scroll</span>
         <span class="fp-scroll-stem"></span>
       </div>
+
+      <!-- Layered Wavy Ocean Transition into Porcelain Intro -->
+      <div class="fp-hero-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+          <path class="fp-wave-back" d="M0,46 C220,96 460,8 720,48 C980,88 1220,16 1440,56 L1440,110 L0,110 Z" fill="rgba(230, 240, 245, 0.34)"/>
+          <path class="fp-wave-mid" d="M0,62 C260,18 520,94 820,52 C1080,16 1280,82 1440,50 L1440,110 L0,110 Z" fill="rgba(247, 249, 251, 0.62)"/>
+          <path class="fp-wave-front" d="M0,74 C310,34 620,104 940,62 C1160,34 1320,86 1440,66 L1440,110 L0,110 Z" fill="#F7F9FB"/>
+        </svg>
+      </div>
     </section>
 
     <!-- ====================================================================
@@ -133,11 +142,18 @@
         <p class="fp-question-sub fp-reveal fp-anim-fade">
           The answer gradually unfolds through the stories of the craftspeople at Ha Long Pearl Joint Stock Company.
         </p>
-        <button type="button" class="fp-pearl-trigger-btn fp-reveal fp-anim-expand" id="fpPearlTrigger" aria-label="Touch the pearl to enter Chapter I">
-          <span class="fp-realistic-pearl" style="width:88px; height:88px;"></span>
-        </button>
+        <div class="fp-pearl-trigger-wrap fp-reveal fp-anim-expand">
+          <button type="button" class="fp-pearl-trigger-btn" id="fpPearlTrigger" aria-label="Click to discover the story from Chapter I">
+            <span class="fp-realistic-pearl" style="width:94px; height:94px;"></span>
+            <span class="fp-pearl-trigger-label">Click to Discover</span>
+          </button>
+          <div class="fp-pearl-burst-stage" id="fpPearlBurstStage" aria-hidden="true"></div>
+        </div>
       </div>
     </section>
+
+    <!-- Chapters I–IV + Conclusion Unlock Smoothly After Clicking 'Click to Discover' -->
+    <div id="fpStoryUnlockedBody" class="fp-story-locked">
 
     <!-- ====================================================================
          CHAPTER I — GENESIS: FROM THE SEAFLOOR TO THE RAW PEARL
@@ -305,19 +321,21 @@
         </div>
       </section>
 
-      <!-- Field Interview Quote: Farm Worker Cutout -->
-      <section class="fp-section fp-section-porcelain">
-        <div class="fp-container">
-          <div class="fp-quote-overlap-card fp-reveal fp-anim-expand">
-            <div class="fp-quote-mark-pill">“</div>
+      <!-- Field Interview Quote: Production Supervisor Cutout over Real Oyster Basket Backdrop -->
+      <section class="fp-section fp-section-photo-band fp-section-chap1-photo">
+        <img src="../assets/images/finalproject/chap1_quote_bg.jpg" alt="Freshly harvested oysters at Ha Long bay pearl farm" class="fp-section-bg-photo" onerror="handleImageError(this)">
+        <div class="fp-section-bg-veil fp-veil-chap1"></div>
+        <div class="fp-container" style="position:relative; z-index:2;">
+          <div class="fp-quote-overlap-card fp-quote-sea-glass fp-reveal fp-anim-expand">
+            <div class="fp-quote-mark-pill" style="background:rgba(16, 35, 44, 0.85); color:#E3F2F7;">“</div>
             <div class="fp-quote-portrait-wrap">
-              <img src="../assets/images/finalproject/farmer_worker_cutout.png" alt="A farm worker at the Ha Long cultivation site" onerror="handleImageError(this)">
+              <img src="../assets/images/finalproject/farmer_worker_cutout.png" alt="Mr. Le Quang Hoa — Production Supervisor, Ha Long Pearl JSC" onerror="handleImageError(this)">
             </div>
             <div>
               <blockquote class="fp-quote-text">
                 “The larger ones are brought back for nucleation to produce pearls, while the smaller ones go back out to sea so we can keep raising them.”
               </blockquote>
-              <div class="fp-quote-attribution">— A farm worker at the cultivation site</div>
+              <div class="fp-quote-attribution">— Mr. Le Quang Hoa, Production Supervisor, Ha Long Pearl JSC</div>
             </div>
           </div>
         </div>
@@ -334,8 +352,8 @@
             Opening the Shell, <br><em>opening new paths</em>
           </h3>
 
-          <p class="fp-oyster-tap-prompt" id="fpYieldPrompt">
-            Click anywhere on the oyster shell to open
+          <p class="fp-oyster-tap-prompt fp-tap-prompt-prominent" id="fpYieldPrompt">
+            Click here to open
           </p>
 
           <div class="fp-oyster-stats-reveal">
@@ -351,9 +369,11 @@
         </div>
       </section>
 
-      <!-- Why aren't all Pearls perfect? (Full-Width Documentary Showcase) -->
-      <section class="fp-section fp-section-dark-documentary">
-        <div class="fp-container">
+      <!-- Why aren't all Pearls perfect? (Full-Width Sea Water Dock Backdrop) -->
+      <section class="fp-section fp-section-photo-band fp-section-dark-documentary" id="whyImperfectSection">
+        <img src="../assets/images/finalproject/why_imperfect_bg.jpg" alt="Emerald sea water around Ha Long Pearl farm dock" class="fp-section-bg-photo" onerror="handleImageError(this)">
+        <div class="fp-section-bg-veil fp-veil-marine"></div>
+        <div class="fp-container" style="position:relative; z-index:2;">
           <div style="text-align:center; max-width:780px; margin:0 auto;">
             <h3 class="fp-display-lg fp-reveal fp-anim-wipe" style="color:#FFFFFF;">Why aren't all Pearls perfect?</h3>
             <p class="fp-prose fp-reveal fp-anim-fade" style="color:#D6E5EC; margin-bottom:0;">
@@ -415,7 +435,7 @@
           </p>
         </div>
         <div class="fp-chap2-right fp-reveal fp-anim-photo-settle">
-          <img src="../assets/images/finalproject/lab_background.jpg" alt="Sorting and grading pearls in the lab" class="fp-chap2-photo" onerror="handleImageError(this)">
+          <img src="../assets/images/finalproject/chap2_harvest_bg.jpg" alt="Freshly harvested Ha Long pearls inside gleaming oyster shell" class="fp-chap2-photo" onerror="handleImageError(this)">
         </div>
       </header>
 
@@ -432,10 +452,10 @@
               <blockquote class="fp-quote-text" style="color:var(--fp-marine-950);">
                 “Raw pearls are divided into two categories: standard-compliant and non-compliant. Non-compliant pearls [...] mean they aren't successful. And the successful ones are split into two types: round and irregular.”
               </blockquote>
-              <div class="fp-quote-attribution" style="color:#486371;">— Mr. Tuan, Assistant at Ha Long Pearl Joint Stock Company</div>
+              <div class="fp-quote-attribution" style="color:#486371;">— Mr. Le Hai Ninh, Pearl Processing Worker, Ha Long Pearl JSC</div>
             </div>
             <div class="fp-quote-portrait-wrap fp-portrait-ice-backdrop">
-              <img src="../assets/images/finalproject/mr_tuan_cutout.png" alt="Mr. Tuan, Assistant at Ha Long Pearl Joint Stock Company" onerror="handleImageError(this)">
+              <img src="../assets/images/finalproject/mr_tuan_cutout.png" alt="Mr. Le Hai Ninh, Pearl Processing Worker, Ha Long Pearl JSC" onerror="handleImageError(this)">
             </div>
           </div>
         </div>
@@ -453,7 +473,7 @@
           </h3>
 
           <button type="button" class="fp-oyster-open-cta fp-reveal fp-anim-fade" id="fpClassificationToggleBtn" onclick="toggleClassificationOyster()">
-            Click to Open the Oyster Shell
+            Click here to open
           </button>
 
           <div class="fp-4types-panel">
@@ -462,43 +482,47 @@
             </p>
 
             <div class="fp-4types-grid">
-              <article class="fp-pearl-type-card">
+              <article class="fp-pearl-type-card" onclick="toggleTypeCardZoom(this, event)">
                 <div class="fp-pearl-type-media">
-                  <img src="../assets/images/finalproject/pearl_round.jpg" alt="Round Pearls" onerror="handleImageError(this)">
+                  <img src="../assets/images/finalproject/pearl_round_v2.jpg" alt="Round Pearls" onerror="handleImageError(this)">
                 </div>
                 <div class="fp-pearl-type-body">
+                  <span class="fp-compliance-badge is-compliant">Standard-compliant</span>
                   <strong>Round Pearls</strong>
                   Nearly perfectly round shape, smooth surface, minimal blemishes (High standard, successful).
                 </div>
               </article>
 
-              <article class="fp-pearl-type-card">
+              <article class="fp-pearl-type-card" onclick="toggleTypeCardZoom(this, event)">
                 <div class="fp-pearl-type-media">
-                  <img src="../assets/images/finalproject/pearl_baroque.jpg" alt="Baroque Pearls" style="object-position:48% 82%; transform:scale(1.65); transform-origin:48% 64%;" onerror="handleImageError(this)">
+                  <img src="../assets/images/finalproject/pearl_baroque_v2.jpg" alt="Baroque Pearls" onerror="handleImageError(this)">
                 </div>
                 <div class="fp-pearl-type-body">
+                  <span class="fp-compliance-badge is-compliant">Standard-compliant</span>
                   <strong>Baroque Pearls</strong>
-                  Free-form, one-of-a-kind asymmetrical shape, retaining strong luster and rich nacre glow (Standard-compliant, successful).
+                  Free-form, one-of-a-kind asymmetrical shape, retaining strong luster and rich nacre glow.
                 </div>
               </article>
 
-              <article class="fp-pearl-type-card">
+              <article class="fp-pearl-type-card" onclick="toggleTypeCardZoom(this, event)">
                 <div class="fp-pearl-type-media">
-                  <img src="../assets/images/finalproject/pearl_blemished.jpg" alt="Blemished Pearls" onerror="handleImageError(this)">
+                  <img src="../assets/images/finalproject/pearl_blemished_v2.jpg" alt="Blemished Pearls" onerror="handleImageError(this)">
                 </div>
                 <div class="fp-pearl-type-body">
+                  <span class="fp-compliance-badge is-compliant">Standard-compliant</span>
                   <strong>Blemished Pearls</strong>
-                  Pearls with surface imperfections such as dents, bumps, spots, or ridges that still meet crafting standards (Standard-compliant, successful).
+                  Pearls with surface imperfections such as dents, bumps, spots, or ridges that still meet crafting standards.
                 </div>
               </article>
 
-              <article class="fp-pearl-type-card">
+              <article class="fp-pearl-type-card" onclick="toggleTypeCardZoom(this, event)">
                 <div class="fp-pearl-type-media">
-                  <img src="../assets/images/finalproject/pearl_damaged.png" alt="Severely Flawed Pearls" onerror="handleImageError(this)">
+                  <img src="../assets/images/finalproject/pearl_damaged_v2.jpg" alt="Severely Flawed Pearls" onerror="handleImageError(this)">
                 </div>
                 <div class="fp-pearl-type-body">
+                  <span class="fp-compliance-badge is-noncompliant">Non-compliant</span>
                   <strong>Severely Flawed Pearls</strong>
-                  Cracked, peeling nacre, chalky calcification, exposed nucleus, or dull luster; unsuitable for crafting (Non-compliant).
+                  Cracked, peeling nacre, chalky calcification, exposed nucleus, or dull luster; unsuitable for crafting.
                 </div>
               </article>
             </div>
@@ -506,54 +530,72 @@
         </div>
       </section>
 
-      <!-- Interactive Game: Can You Spot the "Flawed" Pearl? -->
-      <section class="fp-section fp-section-marine">
-        <div class="fp-container">
+      <!-- Interactive Game: Can You Spot the "Flawed" Pearl? (Real Oyster Farm Backdrop + Real Pearl Cutouts + True Glass Jar) -->
+      <section class="fp-section fp-section-photo-band fp-section-marine" id="fpSortingGameSection">
+        <img src="../assets/images/finalproject/game_oyster_bg.jpg" alt="Oyster shells framed by coastal scenery at Ha Long Pearl farm" class="fp-section-bg-photo" onerror="handleImageError(this)">
+        <div class="fp-section-bg-veil fp-veil-game"></div>
+        <div class="fp-container" style="position:relative; z-index:2;">
           <div class="fp-sorting-game fp-reveal fp-anim-expand">
             <h3 class="fp-display-lg" style="color:#FFFFFF; margin-bottom:0.5rem;">Can You Spot the “Flawed” Pearl?</h3>
             <p style="font-size:1.05rem; font-weight:700; color:#FFFFFF; margin:0 0 0.35rem 0;">Which pearl is “FLAWED”?</p>
-            <p style="font-size:0.95rem; color:#C4D7E0; margin:0;">Click on each pearl to examine its characteristics, then drag your choice into the jar.</p>
+            <p style="font-size:0.95rem; color:#D5E5EE; margin:0;">Click on each pearl to examine its characteristics, then drag your choice into the glass jar.</p>
 
             <div class="fp-game-pearls-grid">
               <div class="fp-game-pearl-slot" data-pearl-id="A" draggable="true" onclick="inspectGamePearl('A')">
-                <div class="fp-spec-pearl fp-spec-round"></div>
-                <span style="font-size:0.8rem; font-weight:700; letter-spacing:0.12em;">PEARL A</span>
+                <img src="../assets/images/finalproject/specimen_a_round.png" alt="Pearl A — Round Pearl" class="fp-game-pearl-img" draggable="false" onerror="handleImageError(this)">
+                <span style="font-size:0.82rem; font-weight:700; letter-spacing:0.12em;">PEARL A</span>
               </div>
               <div class="fp-game-pearl-slot" data-pearl-id="B" draggable="true" onclick="inspectGamePearl('B')">
-                <div class="fp-spec-pearl fp-spec-baroque"></div>
-                <span style="font-size:0.8rem; font-weight:700; letter-spacing:0.12em;">PEARL B</span>
+                <img src="../assets/images/finalproject/specimen_b_baroque.png" alt="Pearl B — Baroque Pearl" class="fp-game-pearl-img" draggable="false" onerror="handleImageError(this)">
+                <span style="font-size:0.82rem; font-weight:700; letter-spacing:0.12em;">PEARL B</span>
               </div>
               <div class="fp-game-pearl-slot" data-pearl-id="C" draggable="true" onclick="inspectGamePearl('C')">
-                <div class="fp-spec-pearl fp-spec-blemished"></div>
-                <span style="font-size:0.8rem; font-weight:700; letter-spacing:0.12em;">PEARL C</span>
+                <img src="../assets/images/finalproject/specimen_c_blemished.png" alt="Pearl C — Blemished Pearl" class="fp-game-pearl-img" draggable="false" onerror="handleImageError(this)">
+                <span style="font-size:0.82rem; font-weight:700; letter-spacing:0.12em;">PEARL C</span>
               </div>
               <div class="fp-game-pearl-slot" data-pearl-id="D" draggable="true" onclick="inspectGamePearl('D')">
-                <div class="fp-spec-pearl fp-spec-damaged">
-                  <svg viewBox="0 0 100 100" aria-hidden="true">
-                    <defs>
-                      <radialGradient id="fpDmgNucleusGrad" cx="42%" cy="38%" r="60%">
-                        <stop offset="0%" stop-color="#DDD4C0"/>
-                        <stop offset="65%" stop-color="#B9AE97"/>
-                        <stop offset="100%" stop-color="#877D6B"/>
-                      </radialGradient>
-                    </defs>
-                    <path d="M56 18 C72 20, 84 32, 82 52 C78 62, 66 58, 58 46 C50 36, 52 24, 56 18 Z" fill="url(#fpDmgNucleusGrad)" stroke="#685F4F" stroke-width="1.5"/>
-                    <path d="M22 26 L44 43 L37 68 L20 77 M44 43 L62 35 M48 53 L64 81 M37 68 L53 71" stroke="#474137" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                    <path d="M23 27 L45 44 L38 69" stroke="rgba(255,255,255,0.45)" stroke-width="1" fill="none" stroke-linecap="round"/>
-                  </svg>
-                </div>
-                <span style="font-size:0.8rem; font-weight:700; letter-spacing:0.12em;">PEARL D</span>
+                <img src="../assets/images/finalproject/specimen_d_flawed.png" alt="Pearl D — Severely Damaged Pearl" class="fp-game-pearl-img" draggable="false" onerror="handleImageError(this)">
+                <span style="font-size:0.82rem; font-weight:700; letter-spacing:0.12em;">PEARL D</span>
               </div>
             </div>
 
             <div class="fp-game-info-card">
               <h4 id="fpGamePearlTitle" style="font-family:var(--font-display); font-size:1.3rem; font-weight:700; margin:0 0 0.4rem 0; color:#FFFFFF;">A — Round Pearl</h4>
-              <p id="fpGamePearlDesc" style="margin:0; font-size:0.95rem; color:#D5E3EA; line-height:1.6;">Nearly perfectly round, with a smooth surface, minimal blemishes and excellent luster.</p>
+              <p id="fpGamePearlDesc" style="margin:0; font-size:0.98rem; color:#DDE9F0; line-height:1.6;">Nearly perfectly round, with a smooth surface, minimal blemishes and excellent luster.</p>
             </div>
 
-            <div class="fp-jar-dropzone" id="fpJarDropzone">
-              <span class="fp-jar-label">Unsuitable for<br>Jewelry Making</span>
-              <div id="fpJarDroppedPreview"></div>
+            <!-- True 3D Glass Apothecary Specimen Jar Silhouette -->
+            <div class="fp-jar-dropzone fp-glass-jar" id="fpJarDropzone">
+              <svg class="fp-glass-jar-svg" viewBox="0 0 180 210" aria-hidden="true">
+                <defs>
+                  <linearGradient id="fpJarGlassFill" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="rgba(220, 244, 252, 0.28)"/>
+                    <stop offset="22%" stop-color="rgba(255, 255, 255, 0.14)"/>
+                    <stop offset="78%" stop-color="rgba(180, 224, 238, 0.08)"/>
+                    <stop offset="100%" stop-color="rgba(220, 244, 252, 0.26)"/>
+                  </linearGradient>
+                  <linearGradient id="fpJarRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#D2DCE2"/>
+                    <stop offset="40%" stop-color="#FFFFFF"/>
+                    <stop offset="100%" stop-color="#96ACB8"/>
+                  </linearGradient>
+                </defs>
+                <!-- Jar rolled rim & short neck -->
+                <rect x="44" y="6" width="92" height="14" rx="7" fill="url(#fpJarRimGrad)" opacity="0.82"/>
+                <path d="M52,20 L128,20 L128,36 C128,44 162,54 162,82 L162,178 C162,194 148,202 90,202 C32,202 18,194 18,178 L18,82 C18,54 52,44 52,36 Z"
+                      fill="url(#fpJarGlassFill)" stroke="rgba(218, 242, 250, 0.65)" stroke-width="2.2"/>
+                <!-- Neck ring -->
+                <path d="M50,36 Q90,42 130,36" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+                <!-- Curved glass highlights -->
+                <path d="M31,82 L31,172 C31,182 38,187 48,189" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M148,88 L148,168" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linecap="round"/>
+                <!-- Thick glass base meniscus -->
+                <ellipse cx="90" cy="186" rx="64" ry="10" fill="rgba(205, 236, 246, 0.14)" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>
+              </svg>
+              <div class="fp-jar-inner-content">
+                <span class="fp-jar-label">Unsuitable for<br>Jewelry Making</span>
+                <div id="fpJarDroppedPreview"></div>
+              </div>
             </div>
 
             <div style="display:flex; flex-direction:column; align-items:center; gap:0.75rem;">
@@ -605,7 +647,7 @@
                   <div class="fp-caliper-bar"></div>
                   <div class="fp-caliper-jaws">
                     <div class="fp-caliper-jaw"></div>
-                    <div class="fp-size-pearl" id="fpSizePearl"></div>
+                    <img src="../assets/images/finalproject/specimen_a_round.png" class="fp-size-pearl-img" id="fpSizePearl" alt="Measured Pearl Specimen" onerror="handleImageError(this)">
                     <div class="fp-caliper-jaw"></div>
                   </div>
                   <div class="fp-ruler-strip"></div>
@@ -627,7 +669,9 @@
                 </p>
                 <div class="fp-shape-pedestal">
                   <div class="fp-shape-crosshair"></div>
-                  <div class="fp-shape-pearl shape-round" id="fpShapePearl"></div>
+                  <div class="fp-shape-pearl-frame shape-round" id="fpShapePearlWrap">
+                    <img src="../assets/images/finalproject/specimen_a_round.png" id="fpShapePearlImg" alt="Pearl shape specimen" class="fp-shape-pearl-img" onerror="handleImageError(this)">
+                  </div>
                 </div>
                 <div class="fp-shape-pills">
                   <button type="button" class="fp-pill-btn fp-shape-btn active" data-shape="round" onclick="selectPearlShape('round')">Round</button>
@@ -649,14 +693,10 @@
                   Surface quality is evaluated based on the presence, location, and severity of blemishes such as dents, spots, wrinkles, or other irregularities. This criterion clearly reveals the flaws that cause a pearl to deviate from standard grades or be classified as defective. Depending on the severity of these imperfections, artisans can select crafting techniques that minimize or conceal visible marks in the finished piece.
                 </p>
                 <div class="fp-surface-stage">
-                  <div class="fp-surface-pearl">
-                    <span class="fp-blemish-mark" data-thresh="10" style="width:14px; height:10px; top:56%; left:34%;"></span>
-                    <span class="fp-blemish-mark" data-thresh="20" style="width:18px; height:13px; top:60%; left:54%;"></span>
-                    <span class="fp-blemish-mark" data-thresh="35" style="width:12px; height:9px; top:38%; left:28%;"></span>
-                    <span class="fp-blemish-mark" data-thresh="45" style="width:20px; height:14px; top:34%; left:62%;"></span>
-                    <span class="fp-blemish-mark" data-thresh="60" style="width:46px; height:8px; border-radius:8px; top:28%; left:30%; transform:rotate(-8deg);"></span>
-                    <span class="fp-blemish-mark" data-thresh="70" style="width:16px; height:12px; top:74%; left:42%;"></span>
-                    <span class="fp-blemish-mark" data-thresh="82" style="width:32px; height:7px; border-radius:8px; top:66%; left:48%; transform:rotate(18deg);"></span>
+                  <div class="fp-surface-real-wrap">
+                    <img src="../assets/images/finalproject/specimen_a_round.png" alt="Clean pearl nacre surface" class="fp-surface-layer is-clean" id="fpSurfaceCleanImg" onerror="handleImageError(this)">
+                    <img src="../assets/images/finalproject/specimen_c_blemished.png" alt="Pearl with minor surface blemishes" class="fp-surface-layer is-blemish" id="fpSurfaceBlemishImg" onerror="handleImageError(this)">
+                    <img src="../assets/images/finalproject/specimen_d_flawed.png" alt="Pearl with heavy surface flaws" class="fp-surface-layer is-flaw" id="fpSurfaceFlawImg" onerror="handleImageError(this)">
                   </div>
                   <div class="fp-magnifier-loupe" aria-hidden="true"></div>
                 </div>
@@ -842,7 +882,7 @@
                     </defs>
 
                     <ellipse cx="130" cy="234" rx="76" ry="9" fill="rgba(24, 38, 46, 0.16)"/>
-                    <circle cx="130" cy="122" r="106" fill="url(#fpCoatingExterior)" stroke="#9CA5AB" stroke-width="1"/>
+                    <circle cx="130" cy="122" r="106" fill="url(#fpCoatingExterior)"/>
                     <ellipse cx="94" cy="76" rx="22" ry="13" transform="rotate(-32 94 76)" fill="rgba(255,255,255,0.88)"/>
 
                     <g id="fpCoatingCutawayGroup" style="transition:opacity 0.3s ease;">
@@ -942,7 +982,7 @@
     <div id="chapter-3">
       <!-- Bottom-Left Asymmetric Atelier Opener -->
       <header class="fp-doc-hero fp-doc-half fp-chap3-editorial">
-        <img src="../assets/images/finalproject/factor_nucleation.jpg" alt="Pearl crafting workshop" class="fp-doc-media" onerror="handleImageError(this)">
+        <img src="../assets/images/finalproject/chap3_workshop_bg.jpg" alt="Color sorting and precision sorting tweezers in the pearl workshop" class="fp-doc-media" onerror="handleImageError(this)">
         <div class="fp-chap3-scrim"></div>
         <div class="fp-doc-inner fp-chap3-inner">
           <span class="fp-chapter-eyebrow fp-reveal fp-anim-fade" style="color:#E7D6B6;">Chapter III &bull; Transformation</span>
@@ -1007,17 +1047,17 @@
             </div>
           </div>
 
-          <!-- Workshop Interview with Mr. Tuan (Warm Sandstone Atelier Quote) -->
+          <!-- Workshop Interview with Mr. Le Hai Ninh (Warm Sandstone Atelier Quote) -->
           <div class="fp-quote-overlap-card fp-quote-sandstone fp-reveal fp-anim-expand" style="margin-top:4.5rem;">
             <div class="fp-quote-mark-pill" style="background:#10232C; color:#E7D6B6;">“</div>
             <div class="fp-quote-portrait-wrap">
-              <img src="../assets/images/finalproject/mr_tuan_cutout.png" alt="Mr. Tuan interviewed at the crafting workshop" onerror="handleImageError(this)">
+              <img src="../assets/images/finalproject/mr_tuan_cutout.png" alt="Mr. Le Hai Ninh, Pearl Processing Worker, Ha Long Pearl JSC" onerror="handleImageError(this)">
             </div>
             <div>
               <blockquote class="fp-quote-text" style="color:#18272E;">
                 “Half-drilling is used for rings or earrings, while full-drilling is meant for pendants and strands. This step might sound simple, yet it demands patience, precision, and an aesthetic eye from the artisans so the pearl’s value remains intact when it reaches the wearer.”
               </blockquote>
-              <div class="fp-quote-attribution" style="color:#6A5940;">— Mr. Tuan, interviewed at the crafting workshop</div>
+              <div class="fp-quote-attribution" style="color:#6A5940;">— Mr. Le Hai Ninh, Pearl Processing Worker, Ha Long Pearl JSC</div>
             </div>
           </div>
 
@@ -1080,7 +1120,18 @@
                 <div style="font-size:0.86rem; font-weight:700; color:var(--fp-ink-muted);">— Showroom staff member, interview excerpt</div>
               </div>
               <div class="fp-showroom-price-wrap">
-                <img src="../assets/images/finalproject/two_prices.png" alt="Side-by-side price comparison between round pearl and irregular pearl designs" onerror="handleImageError(this)">
+                <img src="../assets/images/finalproject/two_prices.png" alt="Side-by-side price comparison: Irregular Pearl VND 5,805,000 vs Golden Round Pearl VND 46,710,000" onerror="handleImageError(this)">
+                <div class="fp-price-compare-strip">
+                  <div class="fp-price-badge-box">
+                    <span class="fp-price-kicker">Irregular Pearl</span>
+                    <strong>5,805,000 VND</strong>
+                  </div>
+                  <div class="fp-price-gap-vs">vs</div>
+                  <div class="fp-price-badge-box is-high">
+                    <span class="fp-price-kicker">Round Golden Pearl</span>
+                    <strong>46,710,000 VND</strong>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1090,32 +1141,38 @@
             <div style="text-align:center; max-width:820px; margin:0 auto 2.5rem auto;">
               <h3 class="fp-display-lg fp-reveal fp-anim-wipe">Two perspectives on beauty</h3>
               <p class="fp-prose fp-reveal fp-anim-fade" style="margin-bottom:0;">
-                According to Ms. Huong, Director of Ha Long Pearl Joint Stock Company, customer observations at the showroom reveal that domestic buyers tend to favor round pearl pieces, whereas many international visitors gravitate toward designs featuring irregular shapes.
+                According to Ms. Nguyen Thuy Huong, Director of Ha Long Pearl JSC, customer observations at the showroom reveal that domestic buyers tend to favor round pearl pieces, whereas many international visitors gravitate toward designs featuring irregular shapes.
               </p>
             </div>
 
             <div class="fp-3col-perspectives">
-              <div class="fp-perspective-side fp-reveal fp-anim-glide-left fp-anim-photo-settle">
-                <img src="../assets/images/finalproject/beauty_traditional.jpg" alt="Traditional Beauty: Symmetry and uniformity" onerror="handleImageError(this)">
-                <div style="padding:1rem 0.25rem;">
+              <div class="fp-perspective-side fp-perspective-frame fp-reveal fp-anim-glide-left fp-anim-photo-settle">
+                <div class="fp-perspective-frame-media">
+                  <img src="../assets/images/finalproject/beauty_traditional.jpg" alt="Traditional Beauty: Symmetry and uniformity" onerror="handleImageError(this)">
+                </div>
+                <div class="fp-perspective-frame-caption">
                   <h4 style="font-family:var(--font-display); font-size:1.25rem; font-weight:700; margin:0 0 0.35rem 0;">Traditional Beauty</h4>
                   <p style="margin:0; font-size:0.92rem; color:var(--fp-ink-muted); line-height:1.6;">Symmetry and uniformity — timeless round silhouettes prized for classic elegance.</p>
                 </div>
               </div>
 
-              <div class="fp-perspective-center-video fp-reveal fp-anim-expand">
-                <video playsinline preload="metadata" data-fp-stage-video="feature" data-fp-has-audio="true" poster="../assets/images/finalproject/showroom_bg.jpg">
-                  <source src="../assets/videos/finalproject/ms_huong_interview.mp4" type="video/mp4">
-                </video>
-                <div style="padding:0.85rem 0.25rem; font-size:0.88rem; text-align:center;">
-                  <strong style="display:block; color:var(--fp-marine-950);">Ms. Huong</strong>
-                  <span style="color:var(--fp-ink-muted);">Director of Ha Long Pearl Joint Stock Company</span>
+              <div class="fp-perspective-center-video fp-perspective-frame fp-reveal fp-anim-expand">
+                <div class="fp-perspective-frame-media is-video-frame">
+                  <video playsinline preload="metadata" data-fp-stage-video="feature" data-fp-has-audio="true" poster="../assets/images/finalproject/showroom_bg.jpg">
+                    <source src="../assets/videos/finalproject/ms_huong_interview.mp4" type="video/mp4">
+                  </video>
+                </div>
+                <div class="fp-perspective-frame-caption" style="text-align:center;">
+                  <strong style="display:block; color:var(--fp-marine-950); font-size:1rem;">Ms. Nguyen Thuy Huong</strong>
+                  <span style="color:var(--fp-ink-muted); font-size:0.88rem;">Director, Ha Long Pearl JSC</span>
                 </div>
               </div>
 
-              <div class="fp-perspective-side fp-reveal fp-anim-glide-right fp-anim-photo-settle">
-                <img src="../assets/images/finalproject/beauty_unconventional.jpg" alt="Unconventional Beauty: Individual character and one-of-a-kind appeal" onerror="handleImageError(this)">
-                <div style="padding:1rem 0.25rem;">
+              <div class="fp-perspective-side fp-perspective-frame fp-reveal fp-anim-glide-right fp-anim-photo-settle">
+                <div class="fp-perspective-frame-media">
+                  <img src="../assets/images/finalproject/beauty_unconventional.jpg" alt="Unconventional Beauty: Individual character and one-of-a-kind appeal" onerror="handleImageError(this)">
+                </div>
+                <div class="fp-perspective-frame-caption">
                   <h4 style="font-family:var(--font-display); font-size:1.25rem; font-weight:700; margin:0 0 0.35rem 0;">Unconventional Beauty</h4>
                   <p style="margin:0; font-size:0.92rem; color:var(--fp-ink-muted); line-height:1.6;">Individual character and one-of-a-kind appeal — organic forms celebrating natural uniqueness.</p>
                 </div>
@@ -1123,7 +1180,7 @@
             </div>
           </div>
 
-          <!-- A shift in the producer's mindset (Chairman Mr. Trung) -->
+          <!-- A shift in the producer's mindset (Board Chairman Mr. Le Nam Trung) -->
           <div style="margin-top:4.5rem;">
             <h3 class="fp-display-lg fp-reveal fp-anim-wipe" style="text-align:center; margin-bottom:2.25rem;">
               A shift in the producer’s mindset
@@ -1141,12 +1198,12 @@
                   <p style="margin:0 0 0.5rem 0; font-style:italic; color:#F4F8FA; line-height:1.65;">
                     “The company has set a clear direction to craft jewelry celebrating these irregular, natural pearl shapes, and we have already launched dedicated Baroque collections that customers truly love.”
                   </p>
-                  <strong style="font-size:0.84rem; color:#D7C29B;">— Mr. Trung, Chairman of Ha Long Pearl Joint Stock Company</strong>
+                  <strong style="font-size:0.84rem; color:#D7C29B;">— Mr. Le Nam Trung, Board Chairman, Ha Long Pearl JSC</strong>
                 </div>
               </div>
 
               <div class="fp-quote-portrait-wrap" style="margin-bottom:0;">
-                <img src="../assets/images/finalproject/chairman_trung_cutout.png" alt="Mr. Trung, Chairman of Ha Long Pearl Joint Stock Company" onerror="handleImageError(this)">
+                <img src="../assets/images/finalproject/chairman_trung_cutout.png" alt="Mr. Le Nam Trung, Board Chairman, Ha Long Pearl JSC" onerror="handleImageError(this)">
               </div>
             </div>
           </div>
@@ -1262,6 +1319,7 @@
         </p>
       </div>
     </footer>
+    </div><!-- /#fpStoryUnlockedBody -->
   </main>
 
   <script src="finalproject.js"></script>

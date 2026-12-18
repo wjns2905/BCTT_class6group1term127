@@ -183,13 +183,62 @@
     window.addEventListener('pointerdown', unlockOnce, { passive: true });
     window.addEventListener('keydown', unlockOnce, { passive: true });
 
-    // Also allow clicking floating pearl trigger to scroll cleanly into Chapter I
+    // Interactive Pearl Trigger: falling pearl burst + unlock full story (Chapter I -> Footer)
     const pearlTrigger = document.getElementById('fpPearlTrigger');
-    if (pearlTrigger) {
-      pearlTrigger.addEventListener('click', () => {
+    const storyBody = document.getElementById('fpStoryUnlockedBody');
+    const burstStage = document.getElementById('fpPearlBurstStage');
+
+    function spawnFallingPearlsBurst() {
+      if (!burstStage) return;
+      burstStage.innerHTML = '';
+      for (let i = 0; i < 14; i++) {
+        const drop = document.createElement('span');
+        drop.className = 'fp-falling-drop-pearl';
+        const size = 9 + Math.round(Math.random() * 11);
+        const startLeft = 36 + Math.random() * 28;
+        const dx1 = (Math.random() - 0.5) * 44;
+        const dx2 = dx1 + (Math.random() - 0.5) * 85;
+        const dur = (0.75 + Math.random() * 0.5).toFixed(2);
+        drop.style.width = `${size}px`;
+        drop.style.height = `${size}px`;
+        drop.style.left = `${startLeft}%`;
+        drop.style.top = '18px';
+        drop.style.setProperty('--dx1', `${dx1.toFixed(1)}px`);
+        drop.style.setProperty('--dx2', `${dx2.toFixed(1)}px`);
+        drop.style.setProperty('--dur', `${dur}s`);
+        drop.style.animationDelay = `${(i * 0.035).toFixed(2)}s`;
+        burstStage.appendChild(drop);
+      }
+    }
+
+    function unlockStorySections(scrollToCh1) {
+      if (storyBody && !storyBody.classList.contains('is-unlocked')) {
+        storyBody.classList.add('is-unlocked');
+        if (pearlTrigger) {
+          const lbl = pearlTrigger.querySelector('.fp-pearl-trigger-label');
+          if (lbl) lbl.textContent = 'Discovered — Continue Below';
+        }
+        requestAnimationFrame(() => {
+          window.dispatchEvent(new Event('resize'));
+          syncMindmapSpineGeometry();
+          scheduleStageUpdate();
+        });
+      }
+      if (scrollToCh1) {
         const ch1 = document.getElementById('chapter-1');
         if (ch1) ch1.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    if (pearlTrigger) {
+      pearlTrigger.addEventListener('click', () => {
+        spawnFallingPearlsBurst();
+        unlockStorySections(true);
       });
+    }
+
+    if (window.location.hash && /^#(chapter-|whyImperfect|fpSortingGame|conclusion)/i.test(window.location.hash)) {
+      unlockStorySections(false);
     }
   }
 
@@ -529,7 +578,7 @@
             revealObs.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
+      }, { threshold: 0.05, rootMargin: '0px 0px -2% 0px' });
       document.querySelectorAll('.fp-reveal').forEach(el => revealObs.observe(el));
     } else {
       document.querySelectorAll('.fp-reveal').forEach(el => el.classList.add('is-inview'));
@@ -571,7 +620,7 @@
     if (classBox) {
       classBox.addEventListener('click', (e) => {
         if (e.target.closest('#fpClassificationToggleBtn')) return;
-        if (e.target.closest('.fp-oyster-pearl-spot, .fp-oyster-callout, a, button')) return;
+        if (e.target.closest('.fp-pearl-type-card, .fp-oyster-pearl-spot, .fp-oyster-callout, a, button')) return;
         window.toggleClassificationOyster();
       });
     }
@@ -692,7 +741,19 @@
     if (!box) return;
     const isOpen = box.classList.toggle('is-open');
     if (btn) {
-      btn.textContent = isOpen ? 'Close Oyster Shell' : 'Click to Open the Oyster Shell';
+      btn.textContent = isOpen ? 'Close Oyster Shell' : 'Click here to open';
+    }
+  };
+
+  window.toggleTypeCardZoom = function (cardEl, evt) {
+    if (evt) evt.stopPropagation();
+    if (!cardEl) return;
+    const wasFocused = cardEl.classList.contains('is-card-focused');
+    document.querySelectorAll('.fp-pearl-type-card.is-card-focused').forEach(el => {
+      el.classList.remove('is-card-focused');
+    });
+    if (!wasFocused) {
+      cardEl.classList.add('is-card-focused');
     }
   };
 
@@ -700,24 +761,28 @@
     A: {
       title: 'A — Round Pearl',
       desc: 'Nearly perfectly round, with a smooth surface, minimal blemishes and excellent luster.',
+      img: '../assets/images/finalproject/specimen_a_round.png',
       correct: false,
       feedback: 'Not quite! This pearl meets high-quality standards and is suitable for jewelry making.'
     },
     B: {
       title: 'B — Baroque Pearl',
       desc: 'Naturally irregular and asymmetrical in shape, yet retaining attractive luster and iridescent nacre.',
+      img: '../assets/images/finalproject/specimen_b_baroque.png',
       correct: false,
       feedback: 'Not quite! An irregular shape does not necessarily indicate poor quality. Baroque pearls can meet jewelry-making standards, and their distinctive shapes may inspire unique designs.'
     },
     C: {
       title: 'C — Blemished Pearl',
       desc: 'Features surface imperfections such as pits, bumps, spots or wrinkles, while retaining acceptable overall quality.',
+      img: '../assets/images/finalproject/specimen_c_blemished.png',
       correct: false,
       feedback: 'Not quite! Despite its surface imperfections, this pearl remains suitable for jewelry making. Appropriate crafting techniques can help conceal certain blemishes.'
     },
     D: {
       title: 'D — Severely Damaged Pearl',
       desc: 'Exhibits severe cracks, peeling or chalky nacre, an exposed nucleus and significantly reduced luster.',
+      img: '../assets/images/finalproject/specimen_d_flawed.png',
       correct: true,
       feedback: 'Correct! The severe damage prevents this pearl from meeting jewelry-making standards. However, it may still be repurposed for other applications rather than being discarded.'
     }
@@ -748,7 +813,7 @@
 
     const jarSlot = document.getElementById('fpJarDroppedPreview');
     if (jarSlot) {
-      jarSlot.innerHTML = `<span style="font-size:0.78rem; font-weight:800; color:#FFFFFF; background:rgba(255,255,255,0.14); padding:0.25rem 0.65rem; border-radius:999px;">${data.title}</span>`;
+      jarSlot.innerHTML = `<img src="${data.img}" alt="${data.title}" style="width:58px; height:58px; object-fit:contain; display:block;"><span style="font-size:0.74rem; font-weight:800; color:#FFFFFF; background:rgba(16,38,48,0.82); padding:0.22rem 0.6rem; border-radius:999px;">${data.title}</span>`;
     }
 
     const fb = document.getElementById('fpGameFeedback');
@@ -856,14 +921,20 @@
   };
 
   window.selectPearlShape = function (shapeKey) {
-    const pearl = document.getElementById('fpShapePearl');
+    const wrap = document.getElementById('fpShapePearlWrap');
+    const imgEl = document.getElementById('fpShapePearlImg');
     const titleEl = document.getElementById('fpShapeTitle');
     const descEl = document.getElementById('fpShapeDesc');
     document.querySelectorAll('.fp-shape-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.shape === shapeKey);
     });
-    if (pearl) {
-      pearl.className = `fp-shape-pearl shape-${shapeKey}`;
+    if (wrap) {
+      wrap.className = `fp-shape-pearl-frame shape-${shapeKey}`;
+    }
+    if (imgEl) {
+      imgEl.src = shapeKey === 'baroque'
+        ? '../assets/images/finalproject/specimen_b_baroque.png'
+        : '../assets/images/finalproject/specimen_a_round.png';
     }
     if (SHAPES_DATA[shapeKey]) {
       if (titleEl) titleEl.textContent = SHAPES_DATA[shapeKey].title;
@@ -874,22 +945,21 @@
   // 03. SURFACE
   function setupSurfaceLab() {
     const slider = document.getElementById('fpSurfaceSlider');
-    const marks = document.querySelectorAll('.fp-blemish-mark');
+    const blemishImg = document.getElementById('fpSurfaceBlemishImg');
+    const flawImg = document.getElementById('fpSurfaceFlawImg');
     const titleEl = document.getElementById('fpSurfaceLabel');
     if (!slider) return;
 
     function updateSurface() {
       const val = parseInt(slider.value, 10);
-      marks.forEach((m, idx) => {
-        const threshold = parseInt(m.dataset.thresh || '0', 10);
-        if (val >= threshold) {
-          const factor = Math.min(1, (val - threshold + 15) / 35);
-          m.style.opacity = factor.toFixed(2);
-          m.style.transform = `scale(${(0.7 + factor * 0.35).toFixed(2)})`;
-        } else {
-          m.style.opacity = '0';
-        }
-      });
+      if (blemishImg) {
+        const bOpacity = Math.min(1, Math.max(0, (val - 5) / 50));
+        blemishImg.style.opacity = bOpacity.toFixed(2);
+      }
+      if (flawImg) {
+        const fOpacity = Math.min(1, Math.max(0, (val - 50) / 45));
+        flawImg.style.opacity = fOpacity.toFixed(2);
+      }
 
       if (titleEl) {
         if (val <= 20) {
